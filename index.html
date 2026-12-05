@@ -57,6 +57,11 @@ canvas{position:relative;z-index:2;width:100%;height:100%;border-radius:50%;tran
 .code{margin:14px auto 6px;background:#111;color:#fff;font-weight:900;font-size:26px;letter-spacing:2px;border-radius:14px;padding:12px}
 .mbox .muted{margin-top:6px}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.row{display:flex;gap:10px;margin-top:14px}.row .btn{margin-top:0;flex:1;padding:14px 8px;font-size:15px}
+.mbox .btn.ghost{color:#111;background:#f3f4f8;border:2px solid #e5e7eb}
+.prize .c{cursor:pointer}.prize .c:active{background:#e4162b;color:#fff}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#111;color:#fff;border:2px solid var(--red);border-radius:14px;padding:10px 16px;font-weight:800;font-size:14px;opacity:0;transition:.25s;z-index:70;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 </style></head>
 <body>
 <canvas id="snow"></canvas>
@@ -78,7 +83,7 @@ canvas{position:relative;z-index:2;width:100%;height:100%;border-radius:50%;tran
   <div class="card" id="prizesCard" style="display:none">
     <h3>🎁 Твої виграші</h3>
     <div id="prizes"></div>
-    <div class="muted" style="margin-top:8px">До одного замовлення можна додати один приз, обирай найкращий. Назви код менеджеру при замовленні.</div>
+    <div class="muted" style="margin-top:8px">До одного замовлення можна додати один приз, обирай найкращий. Тисни на код, щоб скопіювати, або одразу «Замовити з призом»: коди підставляться в повідомлення менеджеру.</div>
     <button class="btn ghost" id="orderBtn" style="margin-top:12px">📩 ЗАМОВИТИ З ПРИЗОМ</button>
   </div>
 
@@ -97,9 +102,10 @@ canvas{position:relative;z-index:2;width:100%;height:100%;border-radius:50%;tran
   <p id="mText"></p>
   <div class="code" id="mCode"></div>
   <div class="muted">Код збережено в списку виграшів</div>
-  <button class="btn" id="mOk" style="margin-top:14px">СУПЕР</button>
+  <div class="row"><button class="btn ghost" id="mCopy">📋 СКОПІЮВАТИ КОД</button><button class="btn" id="mOk">СУПЕР</button></div>
 </div></div>
 <canvas class="confetti" id="confetti"></canvas>
+<div class="toast" id="toast">Скопійовано</div>
 
 <script>
 const tgApp = window.Telegram && Telegram.WebApp;
@@ -156,7 +162,7 @@ function render(){
     : 'Рулетка працює 6–8 грудня';
   const list = $('prizes'); list.innerHTML = '';
   if (state.prizes.length){ $('prizesCard').style.display='block';
-    state.prizes.forEach(p=>{ const d=document.createElement('div'); d.className='prize'+(p.used?' used':''); d.innerHTML='<div class="e">'+p.emoji+'</div><div class="t">'+p.title+'</div><div class="c">'+p.code+'</div>'; list.appendChild(d); });
+    state.prizes.forEach(p=>{ const d=document.createElement('div'); d.className='prize'+(p.used?' used':''); d.innerHTML='<div class="e">'+p.emoji+'</div><div class="t">'+p.title+'</div><div class="c" title="Скопіювати">'+p.code+' 📋</div>'; d.querySelector('.c').onclick=()=>copyText(p.code); list.appendChild(d); });
   }
   const lg = $('legend'); lg.innerHTML='';
   state.prizes_all.forEach(p=>{ const d=document.createElement('div'); d.className = p.key==='xros'?'top':''; d.textContent = p.emoji+' '+p.short; lg.appendChild(d); });
@@ -193,13 +199,26 @@ $('spinBtn').onclick = async ()=>{
   }, 5300);
 };
 $('mOk').onclick = ()=> $('modal').classList.remove('on');
+let toastT; function toast(t){ const e=$('toast'); e.textContent=t||'Скопійовано'; e.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove('on'),1600); }
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); toast('Скопійовано: '+t); return; }catch(e){}
+  try{ const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); ta.remove(); toast('Скопійовано: '+t); }catch(e){ toast('Не вдалось скопіювати, запиши код: '+t); }
+}
+$('mCopy').onclick = ()=> copyText($('mCode').textContent);
+function managerDraft(){
+  const live = (state?state.prizes:[]).filter(p=>!p.used);
+  let t = 'Привіт! Хочу зробити замовлення 🎅\n';
+  if (live.length){ t += 'Мій приз із рулетки Миколая 🎁\n' + live.map(p=>p.code+' — '+p.title).join('\n') + '\n'; }
+  t += '\nЗамовлення:\n';
+  return t;
+}
 $('shareBtn').onclick = ()=>{
   if (!state) return;
   const text = '🎅 Миколай в Elfbarstore: крути святкову рулетку, подарунок у кожне замовлення 6–8 грудня. Тримай 3 спіни 🎰';
   const url = 'https://t.me/share/url?url='+encodeURIComponent(state.ref_link)+'&text='+encodeURIComponent(text);
   if (tgApp && tgApp.openTelegramLink) tgApp.openTelegramLink(url); else window.open(url,'_blank');
 };
-$('orderBtn').onclick = ()=>{ const u='https://t.me/'+(state?state.manager:'elfbarstore_manager'); if (tgApp && tgApp.openTelegramLink) tgApp.openTelegramLink(u); else window.open(u,'_blank'); };
+$('orderBtn').onclick = ()=>{ const u='https://t.me/'+(state?state.manager:'elfbarstore_manager')+'?text='+encodeURIComponent(managerDraft()); if (tgApp && tgApp.openTelegramLink) tgApp.openTelegramLink(u); else window.open(u,'_blank'); };
 
 // сніг
 (function(){ const c=$('snow'), x=c.getContext('2d'); let W,Hh,fl=[]; function rs(){W=c.width=innerWidth;Hh=c.height=innerHeight; fl=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*Hh,r:1+Math.random()*2.5,s:.4+Math.random()*1.1,o:.25+Math.random()*.6}));} rs(); addEventListener('resize',rs);
