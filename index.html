@@ -1,299 +1,1050 @@
 <!doctype html>
-<html lang="uk"><head>
+<html lang="uk">
+<head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>!!! МИКОЛАЙ В ELFBARSTORE !!!</title>
+<title>Святкова рулетка Mikolai • Elfbarstore</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pangolin&family=Lobster&family=Rubik+Wet+Paint&family=Press+Start+2P&family=Ruslan+Display&family=Neucha&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Poppins:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-/* УВАГА: потворність навмисна. Стиль «домашня сторінка 2003 року». */
-:root{color-scheme:only light;--lime:#39ff14;--pink:#ff00ff;--cyan:#00ffff;--yel:#ffff00;--org:#ff6600;--pur:#9900ff;--blu:#0000ff;--red:#ff0000}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{min-height:100%}
-body{font-family:Pangolin,"Comic Sans MS","Comic Sans",cursive;color:#000;overflow-x:hidden;padding-bottom:max(24px,env(safe-area-inset-bottom));
-  background:
-    repeating-conic-gradient(var(--lime) 0 25%, var(--pink) 0 50%) 0 0/48px 48px;
-  animation:bgmove 3s linear infinite}
-@keyframes bgmove{to{background-position:48px 96px}}
-body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,0,.35) 0 14px,transparent 14px 28px);pointer-events:none;z-index:0;animation:bgmove 1.5s linear infinite reverse}
-#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
-.wrap{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:10px 10px 24px}
-marquee{display:block;background:var(--blu);color:var(--yel);font:22px "Press Start 2P",monospace;padding:10px 0;border:5px ridge var(--yel);text-shadow:3px 3px 0 var(--red)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:10px 0 4px}
-.brand{font:18px "Rubik Wet Paint",cursive;background:var(--cyan);color:var(--red);padding:6px 10px;border:4px dotted var(--pur);transform:rotate(-4deg)}
-.brand b{color:var(--blu);font-weight:400}
-.date{font:13px "Press Start 2P",monospace;background:var(--red);color:var(--yel);padding:8px;border:4px outset var(--yel);transform:rotate(5deg);animation:blink .6s steps(1) infinite}
-@keyframes blink{50%{background:var(--yel);color:var(--red)}}
-h1{font:46px/1 "Ruslan Display",Impact,fantasy;text-align:center;margin:14px 0 6px;color:var(--yel);
-  -webkit-text-stroke:2px #000;
-  text-shadow:3px 3px 0 var(--red),6px 6px 0 var(--org),9px 9px 0 var(--pink),12px 12px 0 var(--blu),15px 15px 0 #000;
-  animation:wob 1.2s ease-in-out infinite alternate}
-@keyframes wob{from{transform:rotate(-3deg) scale(1)}to{transform:rotate(3deg) scale(1.06)}}
-h1 span{display:block;margin-top:14px;font:28px Lobster,cursive;-webkit-text-stroke:0;text-shadow:2px 2px 0 #fff,-2px -2px 0 var(--lime);
-  background:linear-gradient(90deg,red,orange,yellow,lime,cyan,blue,magenta,red);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rainbow 1.5s linear infinite}
-@keyframes rainbow{to{background-position:200% 0}}
-.sub{font:20px Neucha,cursive;text-align:center;background:var(--yel);border:3px dashed var(--red);padding:6px;margin:6px 0 10px;transform:rotate(-1deg)}
-.sub::before,.sub::after{content:"🔥👉 ";}.sub::after{content:" 👈🔥"}
-.wheelbox{position:relative;width:min(90vw,350px);height:min(90vw,350px);margin:26px auto 10px}
-.pointer{position:absolute;left:50%;top:-44px;transform:translateX(-50%);z-index:4;font-size:52px;line-height:1;animation:bounce .4s ease-in-out infinite alternate;filter:drop-shadow(3px 3px 0 #000)}
-.pointer::before{content:"👇"}
-@keyframes bounce{to{transform:translateX(-50%) translateY(10px)}}
-.rim{position:absolute;inset:-14px;border-radius:50%;background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red);z-index:1;animation:spin 2s linear infinite;border:6px dashed #000}
-@keyframes spin{to{transform:rotate(360deg)}}
-.rim i{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;top:50%;left:50%;margin:-6px;box-shadow:0 0 8px #fff;animation:lamp .3s steps(1) infinite}
-.rim i:nth-child(odd){animation-delay:.15s}
-@keyframes lamp{50%{background:var(--red)}}
-canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50%;transition:transform 5.2s cubic-bezier(.12,.82,.1,1);display:block;border:5px solid #000}
-.hub{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px;border-radius:50%;background:var(--yel);z-index:3;display:flex;align-items:center;justify-content:center;font-size:44px;border:5px double var(--red);animation:spin 1s linear infinite reverse}
-.btn{display:block;width:100%;padding:16px 10px;margin-top:16px;cursor:pointer;font:24px "Ruslan Display",Impact,fantasy;letter-spacing:1px;color:var(--yel);
-  -webkit-text-stroke:1px #000;text-shadow:3px 3px 0 #000;
-  background:linear-gradient(180deg,var(--red),var(--org) 50%,var(--red));border:8px outset var(--org);border-radius:0;
-  animation:shake .5s ease-in-out infinite}
-.btn:active{border-style:inset}
-@keyframes shake{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg) scale(1.03)}}
-.btn:disabled{animation:none;filter:grayscale(1) contrast(.7);opacity:.75}
-.btn.gold{font:15px "Press Start 2P",monospace;color:var(--blu);-webkit-text-stroke:0;text-shadow:2px 2px 0 var(--pink);background:repeating-linear-gradient(90deg,var(--lime) 0 20px,var(--cyan) 20px 40px);border-color:var(--lime);animation:shake .7s ease-in-out infinite reverse;line-height:1.6}
-.btn.ghost{font:18px Lobster,cursive;color:#fff;-webkit-text-stroke:0;text-shadow:2px 2px 0 var(--pink);background:var(--pur);border:6px ridge var(--pink);animation:none}
-.spins{text-align:center;font:18px Pangolin,cursive;margin-top:10px;background:#fff;border:4px double var(--blu);padding:6px;color:var(--red)}
-.spins b{font:22px "Press Start 2P",monospace;color:var(--blu);animation:blink .5s steps(1) infinite}
-.card{background:var(--yel);color:#000;padding:14px;margin-top:20px;border:8px ridge var(--pink);box-shadow:10px 10px 0 var(--blu),-6px -6px 0 var(--lime);transform:rotate(1deg)}
-.card:nth-of-type(odd){transform:rotate(-1.5deg);background:var(--cyan)}
-.card h3{font:30px Lobster,cursive;color:var(--red);text-shadow:2px 2px 0 var(--lime),4px 4px 0 #000;margin-bottom:8px;text-align:center;text-decoration:underline wavy var(--pur)}
-.prize{display:flex;align-items:center;gap:8px;padding:10px 6px;border-top:3px dotted var(--red);background:rgba(255,255,255,.55)}
-.prize:first-of-type{border-top:0}
-.prize .e{font-size:34px;width:40px;text-align:center;animation:spin 3s linear infinite}
-.prize .t{flex:1;font:16px Neucha,cursive;line-height:1.2}
-.prize .c{font:12px "Press Start 2P",monospace;background:#000;color:var(--lime);padding:8px 6px;border:3px outset var(--lime);white-space:nowrap;cursor:pointer;animation:blink 1s steps(1) infinite}
-.prize.used{opacity:.4;filter:grayscale(1)}.prize.used .c{text-decoration:line-through;animation:none}
-.muted{font:16px Neucha,cursive;color:var(--blu);line-height:1.3}
-.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-.legend div{font:17px Pangolin,cursive;background:#fff;border:3px dashed var(--org);padding:4px 6px}
-.legend div:nth-child(odd){background:var(--lime)}.legend div:nth-child(3n){background:var(--pink);color:#fff}
-.legend div.top{grid-column:1/-1;text-align:center;font:16px "Press Start 2P",monospace;background:var(--red);color:var(--yel);animation:blink .4s steps(1) infinite;padding:10px}
-.stripes{height:34px;margin-top:22px;background:repeating-linear-gradient(135deg,var(--yel) 0 18px,#000 18px 36px);border:4px solid #000;position:relative}
-.stripes::after{content:"🚧 UNDER CONSTRUCTION 🚧";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:10px "Press Start 2P",monospace;color:#fff;background:rgba(0,0,0,.55)}
-.foot{font:14px Pangolin,cursive;text-align:center;margin-top:10px;background:#fff;border:3px dotted var(--pur);padding:6px;line-height:1.4}
-.foot::after{content:"\A✨ Найкраще видно в Internet Explorer 6 ✨";white-space:pre;color:var(--red)}
-/* вікно 18+ */
-.age{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:80;padding:16px;background:repeating-radial-gradient(circle,var(--red) 0 20px,#000 20px 40px);animation:pulse 1s ease-in-out infinite alternate}
-@keyframes pulse{to{filter:hue-rotate(90deg)}}
-.age.on{display:flex}
-.abox{background:var(--yel);color:#000;padding:22px 16px 16px;width:100%;max-width:380px;text-align:center;border:10px ridge var(--lime);box-shadow:12px 12px 0 #000;transform:rotate(-2deg)}
-.a18{display:inline-flex;align-items:center;justify-content:center;width:96px;height:96px;border-radius:50%;background:var(--red);color:var(--yel);font:28px "Press Start 2P",monospace;border:6px dashed #000;margin-bottom:10px;animation:spin 3s linear infinite}
-.abox h2{font:30px "Ruslan Display",Impact,fantasy;color:var(--pink);-webkit-text-stroke:1px #000;text-shadow:3px 3px 0 var(--blu);margin-bottom:8px}
-.abox p{font:17px Neucha,cursive;line-height:1.3}
-.chk{display:flex;gap:12px;align-items:center;text-align:left;background:var(--cyan);border:5px outset var(--pink);padding:12px;margin-top:14px;cursor:pointer;font:18px Pangolin,cursive;line-height:1.2}
-.chk input{width:34px;height:34px;flex:0 0 34px;accent-color:#ff00ff}
-.abox .btn{margin-top:14px}
-.abox .btn.ghost{font:16px Neucha,cursive;background:#fff;color:#555;border:3px dotted #999;text-shadow:none;padding:8px;margin-top:8px}
-/* модалка виграшу */
-.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:50;padding:16px;background:repeating-conic-gradient(var(--yel) 0 10deg,var(--pink) 10deg 20deg);animation:spin 8s linear infinite}
-.modal.on{display:flex}
-.mbox{background:#fff;padding:20px 14px;width:100%;max-width:380px;text-align:center;border:10px ridge var(--pink);box-shadow:0 0 0 8px var(--lime),0 0 0 16px var(--blu),14px 14px 0 16px #000;animation:pop .5s cubic-bezier(.2,1.8,.4,1),unspin 8s linear infinite}
-@keyframes unspin{to{transform:rotate(-360deg)}}
-@keyframes pop{from{transform:scale(.2) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
-.mbox .big{font-size:84px;line-height:1;animation:bounce2 .4s ease-in-out infinite alternate}
-@keyframes bounce2{to{transform:translateY(-12px) scale(1.15)}}
-.mbox h2{font:36px "Rubik Wet Paint",cursive;color:var(--red);text-shadow:3px 3px 0 var(--yel),6px 6px 0 #000;margin:6px 0}
-.mbox p{font:20px Neucha,cursive}
-.code{margin:12px auto 6px;background:#000;color:var(--lime);font:22px "Press Start 2P",monospace;padding:14px;border:6px outset var(--lime);animation:blink .5s steps(1) infinite}
-.row{display:flex;gap:8px;margin-top:12px}.row .btn{margin-top:0;flex:1;font-size:16px;padding:12px 4px}
-.mbox .btn.ghost{font:16px Lobster,cursive}
-.confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) rotate(-3deg) scale(.6);background:var(--lime);color:#000;border:5px outset var(--pink);padding:12px 16px;font:18px Pangolin,cursive;opacity:0;transition:.2s;z-index:90;pointer-events:none;box-shadow:6px 6px 0 #000}
-.toast.on{opacity:1;transform:translateX(-50%) rotate(-3deg) scale(1)}
-@media (prefers-reduced-motion:reduce){*{animation-duration:3s!important}}
-</style></head>
+:root {
+  --red: #e4162b;
+  --dark: #1a1a1a;
+  --white: #ffffff;
+  --gold: #d4af37;
+  --light-gray: #f5f5f5;
+  --border: #000;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  min-height: 100%;
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--dark);
+  background: linear-gradient(135deg, var(--white) 0%, #f9f9f9 100%);
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--red), var(--gold), var(--red));
+  z-index: 100;
+}
+
+#snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+}
+
+/* Header */
+.header {
+  text-align: center;
+  margin-bottom: 24px;
+  animation: slideDown 0.6s ease-out;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.logo {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--red);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+.title {
+  font-family: 'Playfair Display', serif;
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 4px;
+  line-height: 1;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: #666;
+  font-weight: 500;
+}
+
+.dates {
+  display: inline-block;
+  background: var(--red);
+  color: var(--white);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  margin-top: 12px;
+}
+
+/* Wheel */
+.wheelbox {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 320px;
+  margin: 32px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wheel-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 10px 30px rgba(228, 22, 43, 0.15));
+}
+
+.pointer {
+  position: absolute;
+  left: 50%;
+  top: -24px;
+  transform: translateX(-50%);
+  z-index: 10;
+  font-size: 36px;
+  animation: pointerBounce 0.6s ease-in-out infinite;
+}
+
+@keyframes pointerBounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-8px); }
+}
+
+.rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--red) 0deg 45deg,
+    var(--gold) 45deg 90deg,
+    var(--red) 90deg 135deg,
+    var(--gold) 135deg 180deg,
+    var(--red) 180deg 225deg,
+    var(--gold) 225deg 270deg,
+    var(--red) 270deg 315deg,
+    var(--gold) 315deg 360deg
+  );
+  border: 3px solid var(--dark);
+  animation: spin 20s linear infinite;
+  z-index: 1;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.rim::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: inherit;
+  mask: radial-gradient(circle, transparent 30%, black 70%);
+  opacity: 0.3;
+  animation: spinReverse 20s linear infinite;
+}
+
+@keyframes spinReverse {
+  to { transform: rotate(-360deg); }
+}
+
+canvas#wheel {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 4px solid var(--dark);
+  transition: transform 5.2s cubic-bezier(0.12, 0.82, 0.1, 1);
+  display: block;
+  background: var(--white);
+}
+
+.hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--red), #c41022);
+  border: 3px solid var(--dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  z-index: 3;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  animation: hubPulse 2s ease-in-out infinite;
+}
+
+@keyframes hubPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+/* Buttons */
+.btn {
+  display: block;
+  width: 100%;
+  padding: 14px 16px;
+  margin-top: 12px;
+  font: 600 15px 'Montserrat', sans-serif;
+  letter-spacing: 0.5px;
+  color: var(--white);
+  background: linear-gradient(135deg, var(--red), #c41022);
+  border: 2px solid var(--dark);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(228, 22, 43, 0.25);
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+  pointer-events: none;
+}
+
+.btn:hover::before {
+  transform: translateX(100%);
+}
+
+.btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 8px rgba(228, 22, 43, 0.25);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn.secondary {
+  background: linear-gradient(135deg, var(--dark), #333);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.btn.secondary:disabled {
+  background: #ccc;
+  color: #999;
+}
+
+/* Info */
+.spins {
+  text-align: center;
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: var(--light-gray);
+  border: 2px solid var(--dark);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dark);
+}
+
+.spins b {
+  color: var(--red);
+  font-weight: 700;
+}
+
+/* Card */
+.card {
+  background: var(--white);
+  border: 2px solid var(--dark);
+  border-radius: 12px;
+  padding: 18px 16px;
+  margin-top: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.card h3 {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--red);
+  margin-bottom: 12px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.prize {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-top: 10px;
+  background: var(--light-gray);
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  transition: all 0.2s ease;
+}
+
+.prize:first-of-type {
+  margin-top: 0;
+}
+
+.prize:hover {
+  background: #efefef;
+  border-color: var(--red);
+}
+
+.prize.used {
+  opacity: 0.5;
+  background: #f0f0f0;
+}
+
+.prize .e {
+  font-size: 28px;
+  flex-shrink: 0;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.prize .t {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dark);
+  line-height: 1.3;
+}
+
+.prize .c {
+  flex-shrink: 0;
+  font: 600 11px 'Montserrat', monospace;
+  background: var(--dark);
+  color: var(--gold);
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid var(--dark);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.prize .c:hover {
+  background: var(--gold);
+  color: var(--dark);
+  box-shadow: 0 2px 6px rgba(212, 175, 55, 0.3);
+}
+
+.prize.used .c {
+  opacity: 0.6;
+  text-decoration: line-through;
+  pointer-events: none;
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.legend div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--light-gray);
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.legend div.top {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, var(--red), #c41022);
+  color: var(--white);
+  border: none;
+  font-weight: 700;
+}
+
+.muted {
+  font-size: 12px;
+  color: #666;
+  line-height: 1.5;
+  margin-top: 10px;
+}
+
+/* Age Gate */
+.age {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 80;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.age.on {
+  display: flex;
+}
+
+.abox {
+  background: var(--white);
+  padding: 28px 20px;
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+  border: 3px solid var(--dark);
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.a18 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--red), #c41022);
+  color: var(--white);
+  font: 700 32px 'Montserrat', sans-serif;
+  border: 3px solid var(--dark);
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(228, 22, 43, 0.3);
+}
+
+.abox h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 10px;
+}
+
+.abox p {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.chk {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  text-align: left;
+  background: var(--light-gray);
+  border: 2px solid var(--dark);
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 12px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.chk input {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  margin-top: 2px;
+  cursor: pointer;
+  accent-color: var(--red);
+}
+
+/* Modal */
+.modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.3s ease;
+}
+
+.modal.on {
+  display: flex;
+}
+
+.mbox {
+  background: var(--white);
+  padding: 24px 20px;
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+  border: 3px solid var(--dark);
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8) rotate(-10deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.mbox .big {
+  font-size: 72px;
+  line-height: 1;
+  margin-bottom: 10px;
+  animation: bounce 0.6s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+.mbox h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--red);
+  margin-bottom: 8px;
+}
+
+.mbox p {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.code {
+  background: var(--dark);
+  color: var(--gold);
+  font: 700 16px 'Montserrat', monospace;
+  padding: 12px;
+  border: 2px solid var(--dark);
+  border-radius: 6px;
+  margin: 14px 0;
+  letter-spacing: 1px;
+  word-break: break-all;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.row .btn {
+  margin-top: 0;
+  flex: 1;
+  font-size: 13px;
+  padding: 10px 8px;
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) translateY(120px);
+  background: var(--red);
+  color: var(--white);
+  border: 2px solid var(--dark);
+  padding: 12px 20px;
+  font: 600 13px 'Montserrat', sans-serif;
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 90;
+  pointer-events: none;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(228, 22, 43, 0.3);
+}
+
+.toast.on {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
 <body>
 <canvas id="snow"></canvas>
+
 <div class="wrap">
-  <marquee scrollamount="9">🎅🎅🎅 УВАГА!!! МИКОЛАЙ ПРИЙШОВ!!! ПОДАРУНОК У КОЖНЕ ЗАМОВЛЕННЯ!!! КРУТИ ЗАРАЗ!!! 🎁🎁🎁 🔥🔥🔥</marquee>
-  <div class="top"><div class="brand">ELFBARSTORE <b>× МИКОЛАЙ</b></div><div class="date">6·7·8 ГРУДНЯ</div></div>
-  <h1>СВЯТКОВА РУЛЕТКА!!!<span>подарунок у кожне замовлення</span></h1>
-  <div class="sub">Крути, виграй приз і назви код менеджеру</div>
+  <div class="header">
+    <div class="logo">🎅 Elfbarstore</div>
+    <h1 class="title">Святкова<br>рулетка</h1>
+    <p class="subtitle">Подарунок у кожне замовлення</p>
+    <div class="dates">6–8 грудня</div>
+  </div>
 
   <div class="wheelbox">
-    <div class="pointer"></div>
-    <div class="rim" id="rim"></div>
-    <canvas id="wheel" width="800" height="800"></canvas>
-    <div class="hub">🎅</div>
+    <div class="wheel-container">
+      <div class="pointer"></div>
+      <div class="rim" id="rim"></div>
+      <canvas id="wheel" width="800" height="800"></canvas>
+      <div class="hub">🎄</div>
+    </div>
   </div>
-  <button class="btn" id="spinBtn" disabled>КРУТИТИ</button>
+
+  <button class="btn" id="spinBtn" disabled>🎰 Крутити рулетку</button>
   <div class="spins" id="spins">Завантаження…</div>
-  <button class="btn gold" id="shareBtn">👥 ЗАПРОСИ ДРУГА = +1 СПІН!!!</button>
+  <button class="btn secondary" id="shareBtn">👥 Запроси друга для +1 спіну</button>
 
   <div class="card" id="prizesCard" style="display:none">
-    <h3>🎁 Твої виграші 🎁</h3>
+    <h3>🎁 Твої виграші</h3>
     <div id="prizes"></div>
-    <div class="muted" style="margin-top:8px">До одного замовлення можна додати один приз, обирай найкращий. Тисни на код, щоб скопіювати, або одразу «Замовити з призом»: коди підставляться в повідомлення менеджеру.</div>
-    <button class="btn ghost" id="orderBtn" style="margin-top:12px">📩 ЗАМОВИТИ З ПРИЗОМ 📩</button>
+    <div class="muted" style="margin-top:12px">Натисни на код, щоб скопіювати. До одного замовлення можна додати один приз — обери найкращий.</div>
+    <button class="btn" id="orderBtn" style="margin-top:14px">📩 Замовити з призом</button>
   </div>
 
   <div class="card">
-    <h3>Що на рулетці???</h3>
+    <h3>Що на рулетці?</h3>
     <div class="legend" id="legend"></div>
-    <div class="muted" style="margin-top:10px">Приз дійсний із замовленням від 300 ₴ з 6 по 8 грудня. Один приз на одне замовлення. Опт і дроп участі не беруть.</div>
+    <div class="muted">Приз дійсний із замовленням від 300 ₴ з 6 по 8 грудня. Один приз на одне замовлення. Опт і дроп участі не беруть.</div>
   </div>
-  <div class="stripes"></div>
-  <div class="foot">Elfbarstore · 18+ · подарунки з наявності, смак і колір узгоджуються з менеджером</div>
+
+  <p style="text-align:center; font-size:11px; color:#999; margin-top:20px; font-weight:600">Elfbarstore · 18+ · 🇺🇦</p>
 </div>
 
-<div class="age" id="age"><div class="abox">
-  <div class="a18">18+</div>
-  <h2>ТОБІ Є 18???</h2>
-  <p>Рулетка й подарунки Elfbarstore лише для повнолітніх. Продаж вейпів і рідин особам до 18 років заборонений законом.</p>
-  <label class="chk"><input type="checkbox" id="ageChk"><span>Підтверджую, що мені виповнилося 18 років</span></label>
-  <button class="btn" id="ageBtn" disabled>УВІЙТИ!!!</button>
-  <button class="btn ghost" id="ageNo">Мені немає 18</button>
-</div></div>
+<div class="age" id="age">
+  <div class="abox">
+    <div class="a18">18+</div>
+    <h2>Тобі є 18?</h2>
+    <p>Рулетка й подарунки Elfbarstore доступні лише для повнолітніх. Продаж вейпів особам до 18 років заборонений законом.</p>
+    <label class="chk">
+      <input type="checkbox" id="ageChk">
+      <span>Підтверджую, що мені виповнилося 18 років</span>
+    </label>
+    <button class="btn" id="ageBtn" disabled>Продовжити</button>
+    <button class="btn secondary" id="ageNo" style="margin-top:8px">Мені немає 18</button>
+  </div>
+</div>
 
-<div class="modal" id="modal"><div class="mbox">
-  <div class="big" id="mEmoji">🎁</div>
-  <h2 id="mTitle">Ти виграв!</h2>
-  <p id="mText"></p>
-  <div class="code" id="mCode"></div>
-  <div class="muted">Код збережено в списку виграшів</div>
-  <div class="row"><button class="btn ghost" id="mCopy">📋 КОПІЮВАТИ</button><button class="btn" id="mOk">СУПЕР!!!</button></div>
-</div></div>
+<div class="modal" id="modal">
+  <div class="mbox">
+    <div class="big" id="mEmoji">🎁</div>
+    <h2 id="mTitle">Ти виграв!</h2>
+    <p id="mText"></p>
+    <div class="code" id="mCode"></div>
+    <div class="muted">Код збережено в списку виграшів ↓</div>
+    <div class="row">
+      <button class="btn secondary" id="mCopy">📋 Копіювати</button>
+      <button class="btn" id="mOk">OK</button>
+    </div>
+  </div>
+</div>
+
 <canvas class="confetti" id="confetti"></canvas>
-<div class="toast" id="toast">Скопійовано</div>
+<div class="toast" id="toast">Скопійовано!</div>
 
 <script>
 const tgApp = window.Telegram && Telegram.WebApp;
-if (tgApp) { tgApp.ready(); tgApp.expand(); try{tgApp.setHeaderColor('#ff00ff');tgApp.setBackgroundColor('#39ff14');}catch(e){} }
+if (tgApp) {
+  tgApp.ready();
+  tgApp.expand();
+  try {
+    tgApp.setHeaderColor('#e4162b');
+    tgApp.setBackgroundColor('#ffffff');
+  } catch (e) {}
+}
+
 const API = 'https://gxsklslbwbgqsavswgob.supabase.co/functions/v1/mykolai';
 const initData = tgApp ? tgApp.initData : '';
 const refParam = new URLSearchParams(location.search).get('ref') || (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.start_param) || '';
 
 const SECT = [
-  {key:'shot',  label:'ICE / SOUR SHOT', emoji:'🧊', bg:'#00ffff', fg:'#ff0000', font:'Lobster'},
-  {key:'booster',label:'НІКОБУСТЕР',    emoji:'💧', bg:'#ff00ff', fg:'#ffff00', font:'Pangolin'},
-  {key:'p1',    label:'P1 10 МЛ',        emoji:'🍉', bg:'#39ff14', fg:'#0000ff', font:'Rubik Wet Paint'},
-  {key:'xros',  label:'XROS MINI!!!',    emoji:'👑', bg:'#ffff00', fg:'#ff0000', font:'Ruslan Display'},
-  {key:'elix',  label:'ELIX 10 МЛ',      emoji:'🍏', bg:'#ff6600', fg:'#ffffff', font:'Neucha'},
-  {key:'ch10',  label:'CHASER 10 МЛ',    emoji:'🍒', bg:'#9900ff', fg:'#39ff14', font:'Lobster'},
-  {key:'disc10',label:'−10 %!!!',        emoji:'🔥', bg:'#0000ff', fg:'#ffff00', font:'Ruslan Display'},
-  {key:'ch30',  label:'CHASER 30 МЛ',    emoji:'🎁', bg:'#ff0000', fg:'#00ffff', font:'Pangolin'},
+  { key: 'shot', label: 'ICE / SOUR SHOT', emoji: '🧊', bg: '#00ffff', fg: '#e4162b', font: 'Poppins' },
+  { key: 'booster', label: 'НІКОБУСТЕР', emoji: '💧', bg: '#e4162b', fg: '#ffffff', font: 'Poppins' },
+  { key: 'p1', label: 'P1 10 МЛ', emoji: '🍉', bg: '#d4af37', fg: '#000', font: 'Poppins' },
+  { key: 'xros', label: 'XROS MINI ★', emoji: '👑', bg: '#000', fg: '#d4af37', font: 'Montserrat' },
+  { key: 'elix', label: 'ELIX 10 МЛ', emoji: '🍏', bg: '#00ffff', fg: '#e4162b', font: 'Poppins' },
+  { key: 'ch10', label: 'CHASER 10 МЛ', emoji: '🍒', bg: '#e4162b', fg: '#ffffff', font: 'Poppins' },
+  { key: 'disc10', label: '−10 %', emoji: '🔥', bg: '#d4af37', fg: '#000', font: 'Montserrat' },
+  { key: 'ch30', label: 'CHASER 30 МЛ', emoji: '🎁', bg: '#000', fg: '#d4af37', font: 'Poppins' },
 ];
-const N = SECT.length, SEG = 2*Math.PI/N;
+
+const N = SECT.length, SEG = 2 * Math.PI / N;
 const cv = document.getElementById('wheel'), cx = cv.getContext('2d');
-function drawWheel(){
+
+function drawWheel() {
   const R = 400, c = 400;
-  cx.clearRect(0,0,800,800);
-  SECT.forEach((s,i)=>{
-    const a0 = -Math.PI/2 + i*SEG - SEG/2, a1 = a0 + SEG;
-    cx.beginPath(); cx.moveTo(c,c); cx.arc(c,c,R,a0,a1); cx.closePath();
-    cx.fillStyle = s.bg; cx.fill();
-    cx.setLineDash([18,10]); cx.strokeStyle = '#000'; cx.lineWidth = 8; cx.stroke(); cx.setLineDash([]);
-    cx.save(); cx.translate(c,c); cx.rotate(a0 + SEG/2);
-    cx.textAlign = 'right'; cx.font = '34px "'+s.font+'", "Comic Sans MS", cursive';
-    cx.lineWidth = 7; cx.strokeStyle = '#000'; cx.strokeText(s.label, R-70, 12);
-    cx.fillStyle = s.fg || '#fff'; cx.fillText(s.label, R-70, 12);
-    cx.font = '46px sans-serif'; cx.fillText(s.emoji, R-18, 16);
+  cx.clearRect(0, 0, 800, 800);
+
+  SECT.forEach((s, i) => {
+    const a0 = -Math.PI / 2 + i * SEG - SEG / 2, a1 = a0 + SEG;
+
+    cx.beginPath();
+    cx.moveTo(c, c);
+    cx.arc(c, c, R, a0, a1);
+    cx.closePath();
+    cx.fillStyle = s.bg;
+    cx.fill();
+
+    cx.strokeStyle = '#000';
+    cx.lineWidth = 6;
+    cx.stroke();
+
+    cx.save();
+    cx.translate(c, c);
+    cx.rotate(a0 + SEG / 2);
+
+    cx.textAlign = 'right';
+    cx.font = `700 32px "${s.font}", sans-serif`;
+    cx.lineWidth = 5;
+    cx.strokeStyle = '#fff';
+    cx.strokeText(s.label, R - 60, 10);
+    cx.fillStyle = s.fg || '#fff';
+    cx.fillText(s.label, R - 60, 10);
+
+    cx.font = '48px sans-serif';
+    cx.fillText(s.emoji, R - 15, 15);
+
     cx.restore();
   });
 }
+
 drawWheel();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawWheel);
-// лампочки на ободі
-const rim = document.getElementById('rim');
-for (let i=0;i<24;i++){ const b=document.createElement('i'); const a=i/24*2*Math.PI; const r=rim.clientWidth/2-5; b.style.transform='translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r+'px)'; rim.appendChild(b); }
 
 let state = null, rot = 0, spinning = false;
 const $ = id => document.getElementById(id);
-async function api(path, body){
-  const r = await fetch(API + path, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(Object.assign({initData, ref: refParam}, body||{}))});
+
+async function api(path, body) {
+  const r = await fetch(API + path, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(Object.assign({ initData, ref: refParam }, body || {}))
+  });
   return await r.json();
 }
-function render(){
+
+function render() {
   if (!state) return;
   const left = state.spins_left;
-  $('spinBtn').textContent = left>0 ? ('🎰 КРУТИ!!! ('+left+') 🎰') : 'СПІНИ ВСЬО 😭';
-  $('spinBtn').disabled = !(left>0 && state.active && state.age_ok) || spinning;
+  $('spinBtn').textContent = left > 0 ? `🎰 Крутити (${left})` : 'Спіни закінчилися 😭';
+  $('spinBtn').disabled = !(left > 0 && state.active && state.age_ok) || spinning;
   $('spins').innerHTML = state.active
-    ? ('Спінів: <b>'+left+'</b> із '+state.spins_total+' · друзів запрошено: <b>'+state.friends+'</b>/3')
+    ? `Спінів: <b>${left}</b> з ${state.spins_total} · друзів: <b>${state.friends}</b>/3`
     : 'Рулетка працює 6–8 грудня';
-  const list = $('prizes'); list.innerHTML = '';
-  if (state.prizes.length){ $('prizesCard').style.display='block';
-    state.prizes.forEach(p=>{ const d=document.createElement('div'); d.className='prize'+(p.used?' used':''); d.innerHTML='<div class="e">'+p.emoji+'</div><div class="t">'+p.title+'</div><div class="c" title="Скопіювати">'+p.code+' 📋</div>'; d.querySelector('.c').onclick=()=>copyText(p.code); list.appendChild(d); });
+
+  const list = $('prizes');
+  list.innerHTML = '';
+  if (state.prizes.length) {
+    $('prizesCard').style.display = 'block';
+    state.prizes.forEach(p => {
+      const d = document.createElement('div');
+      d.className = 'prize' + (p.used ? ' used' : '');
+      d.innerHTML = `<div class="e">${p.emoji}</div><div class="t">${p.title}</div><div class="c" title="Скопіювати код">${p.code}</div>`;
+      d.querySelector('.c').onclick = () => copyText(p.code);
+      list.appendChild(d);
+    });
   }
-  const lg = $('legend'); lg.innerHTML='';
-  state.prizes_all.forEach(p=>{ const d=document.createElement('div'); d.className = p.key==='xros'?'top':''; d.textContent = p.emoji+' '+p.short; lg.appendChild(d); });
+
+  const lg = $('legend');
+  lg.innerHTML = '';
+  state.prizes_all.forEach(p => {
+    const d = document.createElement('div');
+    d.className = p.key === 'xros' ? 'top' : '';
+    d.textContent = p.emoji + ' ' + p.short;
+    lg.appendChild(d);
+  });
 }
-async function load(){
-  if (!initData){ $('spins').textContent = 'Відкрий через Telegram: @'+'elfbarstore_mykolai_bot'; return; }
+
+async function load() {
+  if (!initData) {
+    $('spins').textContent = 'Відкрий через Telegram: @elfbarstore_mykolai_bot';
+    return;
+  }
   const r = await api('/api/state');
-  if (r.error){ $('spins').textContent = 'Не вдалось увійти. Відкрий рулетку ще раз із Telegram'; return; }
-  state = r.state; render();
+  if (r.error) {
+    $('spins').textContent = 'Не вдалось увійти. Спробуй ще раз.';
+    return;
+  }
+  state = r.state;
+  render();
   if (!state.age_ok) $('age').classList.add('on');
 }
+
 load();
-$('ageChk').onchange = ()=>{ $('ageBtn').disabled = !$('ageChk').checked; };
-$('ageBtn').onclick = async ()=>{
-  if (!$('ageChk').checked) return;
-  $('ageBtn').disabled = true;
-  const r = await api('/api/age', {confirm:true});
-  if (r.state){ state=r.state; render(); }
-  if (state && state.age_ok) $('age').classList.remove('on'); else { $('ageBtn').disabled=false; toast('Не вдалось, спробуй ще раз'); }
-};
-$('ageNo').onclick = ()=>{
-  $('age').querySelector('.abox').innerHTML = '<div class="a18">18+</div><h2>Вибач 🙏</h2><p>Рулетка доступна лише з 18 років.</p>';
-  setTimeout(()=>{ try{ tgApp && tgApp.close(); }catch(e){} }, 2500);
+
+$('ageChk').onchange = () => {
+  $('ageBtn').disabled = !$('ageChk').checked;
 };
 
-$('spinBtn').onclick = async ()=>{
-  if (spinning || !state || state.spins_left<=0) return;
-  spinning = true; render();
+$('ageBtn').onclick = async () => {
+  if (!$('ageChk').checked) return;
+  $('ageBtn').disabled = true;
+  const r = await api('/api/age', { confirm: true });
+  if (r.state) {
+    state = r.state;
+    render();
+  }
+  if (state && state.age_ok) {
+    $('age').classList.remove('on');
+  } else {
+    $('ageBtn').disabled = false;
+    toast('Не вдалось, спробуй ще раз');
+  }
+};
+
+$('ageNo').onclick = () => {
+  $('age').querySelector('.abox').innerHTML = '<div class="a18">18+</div><h2>Вибач 🙏</h2><p>Рулетка доступна лише з 18 років.</p>';
+  setTimeout(() => {
+    try {
+      tgApp && tgApp.close();
+    } catch (e) {}
+  }, 2500);
+};
+
+$('spinBtn').onclick = async () => {
+  if (spinning || !state || state.spins_left <= 0) return;
+  spinning = true;
+  render();
   const r = await api('/api/spin');
-  if (r.error){ spinning=false; if(r.error==='no_spins'){state.spins_left=0;} if(r.error==='age'){ $('age').classList.add('on'); } render(); return; }
-  const idx = SECT.findIndex(s=>s.key===r.prize.key);
-  const target = idx*SEG;            // кут сектора відносно верху
-  const jitter = (Math.random()-0.5)*SEG*0.6;
-  const turns = 6 + Math.floor(Math.random()*2);
-  rot = rot - (rot % (2*Math.PI)) + turns*2*Math.PI + (2*Math.PI - target) + jitter;
-  cv.style.transform = 'rotate('+rot+'rad)';
-  try{ tgApp && tgApp.HapticFeedback && tgApp.HapticFeedback.impactOccurred('medium'); }catch(e){}
-  setTimeout(()=>{
-    state = r.state; spinning=false; render();
+  if (r.error) {
+    spinning = false;
+    if (r.error === 'no_spins') state.spins_left = 0;
+    if (r.error === 'age') $('age').classList.add('on');
+    render();
+    return;
+  }
+  const idx = SECT.findIndex(s => s.key === r.prize.key);
+  const target = idx * SEG;
+  const jitter = (Math.random() - 0.5) * SEG * 0.6;
+  const turns = 6 + Math.floor(Math.random() * 2);
+  rot = rot - (rot % (2 * Math.PI)) + turns * 2 * Math.PI + (2 * Math.PI - target) + jitter;
+  cv.style.transform = 'rotate(' + rot + 'rad)';
+  try {
+    tgApp && tgApp.HapticFeedback && tgApp.HapticFeedback.impactOccurred('medium');
+  } catch (e) {}
+  setTimeout(() => {
+    state = r.state;
+    spinning = false;
+    render();
     $('mEmoji').textContent = r.prize.emoji;
-    $('mTitle').textContent = r.prize.key==='xros' ? 'ДЖЕКПОТ!!! 👑👑👑' : 'ТИ ВИГРАВ!!!';
+    $('mTitle').textContent = r.prize.key === 'xros' ? '🏆 ДЖЕКПОТ! 🏆' : '🎉 Ти виграв!';
     $('mText').textContent = r.prize.title;
     $('mCode').textContent = r.prize.code;
     $('modal').classList.add('on');
-    try{ tgApp && tgApp.HapticFeedback && tgApp.HapticFeedback.notificationOccurred('success'); }catch(e){}
-    confetti(r.prize.key==='xros' ? 260 : 120);
+    try {
+      tgApp && tgApp.HapticFeedback && tgApp.HapticFeedback.notificationOccurred('success');
+    } catch (e) {}
+    confetti(r.prize.key === 'xros' ? 260 : 120);
   }, 5300);
 };
-$('mOk').onclick = ()=> $('modal').classList.remove('on');
-let toastT; function toast(t){ const e=$('toast'); e.textContent=t||'Скопійовано'; e.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove('on'),1600); }
-async function copyText(t){
-  try{ await navigator.clipboard.writeText(t); toast('Скопійовано: '+t); return; }catch(e){}
-  try{ const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); ta.remove(); toast('Скопійовано: '+t); }catch(e){ toast('Не вдалось скопіювати, запиши код: '+t); }
+
+$('mOk').onclick = () => $('modal').classList.remove('on');
+
+let toastT;
+function toast(t) {
+  const e = $('toast');
+  e.textContent = t || 'Скопійовано!';
+  e.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => e.classList.remove('on'), 1600);
 }
-$('mCopy').onclick = ()=> copyText($('mCode').textContent);
-function managerDraft(){
-  const live = (state?state.prizes:[]).filter(p=>!p.used);
+
+async function copyText(t) {
+  try {
+    await navigator.clipboard.writeText(t);
+    toast('Скопійовано: ' + t);
+    return;
+  } catch (e) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    toast('Скопійовано: ' + t);
+  } catch (e) {
+    toast('Запиши код: ' + t);
+  }
+}
+
+$('mCopy').onclick = () => copyText($('mCode').textContent);
+
+function managerDraft() {
+  const live = (state ? state.prizes : []).filter(p => !p.used);
   let t = 'Привіт! Хочу зробити замовлення 🎅\n';
-  if (live.length){ t += 'Мій приз із рулетки Миколая 🎁\n' + live.map(p=>p.code+' — '+p.title).join('\n') + '\n'; }
+  if (live.length) {
+    t += 'Мій приз із рулетки Миколая 🎁\n' + live.map(p => p.code + ' — ' + p.title).join('\n') + '\n';
+  }
   t += '\nЗамовлення:\n';
   return t;
 }
-$('shareBtn').onclick = ()=>{
-  if (!state) return;
-  const text = '🎅 Миколай в Elfbarstore: крути святкову рулетку, подарунок у кожне замовлення 6–8 грудня. Тримай 3 спіни 🎰';
-  const url = 'https://t.me/share/url?url='+encodeURIComponent(state.ref_link)+'&text='+encodeURIComponent(text);
-  if (tgApp && tgApp.openTelegramLink) tgApp.openTelegramLink(url); else window.open(url,'_blank');
-};
-$('orderBtn').onclick = ()=>{ const u='https://t.me/'+(state?state.manager:'elfbarstore_manager')+'?text='+encodeURIComponent(managerDraft()); if (tgApp && tgApp.openTelegramLink) tgApp.openTelegramLink(u); else window.open(u,'_blank'); };
 
-// сніг
-(function(){ const c=$('snow'), x=c.getContext('2d'); let W,Hh,fl=[]; function rs(){W=c.width=innerWidth;Hh=c.height=innerHeight; fl=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*Hh,r:2+Math.random()*4,s:.4+Math.random()*1.1,o:.5+Math.random()*.5,c:['#fff','#ff00ff','#00ffff','#ffff00','#39ff14'][Math.random()*5|0]}));} rs(); addEventListener('resize',rs);
-  (function tick(){ x.clearRect(0,0,W,Hh); fl.forEach(f=>{ f.y+=f.s; f.x+=Math.sin(f.y/40)*.3; if(f.y>Hh){f.y=-5;f.x=Math.random()*W;} x.globalAlpha=f.o; x.fillStyle=f.c; x.beginPath(); x.arc(f.x,f.y,f.r,0,7); x.fill(); }); requestAnimationFrame(tick); })(); })();
-// конфеті
-function confetti(n){ const c=$('confetti'), x=c.getContext('2d'); c.width=innerWidth; c.height=innerHeight; const cols=['#ff0000','#ff6600','#ffff00','#39ff14','#00ffff','#0000ff','#ff00ff'];
-  const ps=Array.from({length:n},()=>({x:innerWidth/2,y:innerHeight*0.35,vx:(Math.random()-0.5)*14,vy:-6-Math.random()*10,r:4+Math.random()*5,c:cols[Math.random()*cols.length|0],a:Math.random()*6}));
-  let t=0; (function f(){ x.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.vy+=0.35;p.x+=p.vx;p.y+=p.vy;p.a+=0.2; x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*0.6);x.restore();}); if(t++<140) requestAnimationFrame(f); else x.clearRect(0,0,c.width,c.height); })(); }
+$('shareBtn').onclick = () => {
+  if (!state) return;
+  const text = '🎅 Крути святкову рулетку в Elfbarstore! Подарунок у кожне замовлення 6–8 грудня 🎄 3 спіни + бонус за друга';
+  const url = 'https://t.me/share/url?url=' + encodeURIComponent(state.ref_link) + '&text=' + encodeURIComponent(text);
+  if (tgApp && tgApp.openTelegramLink) tgApp.openTelegramLink(url);
+  else window.open(url, '_blank');
+};
+
+$('orderBtn').onclick = () => {
+  const u = 'https://t.me/' + (state ? state.manager : 'elfbarstore_manager') + '?text=' + encodeURIComponent(managerDraft());
+  if (tgApp && tgApp.openTelegramLink) tgApp.openTelegramLink(u);
+  else window.open(u, '_blank');
+};
+
+/* Animated snow */
+(function () {
+  const c = $('snow'), x = c.getContext('2d');
+  let W, H, flakes = [];
+
+  function rs() {
+    W = c.width = innerWidth;
+    H = c.height = innerHeight;
+    flakes = Array.from({ length: 80 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 1.5 + Math.random() * 3,
+      s: 0.3 + Math.random() * 0.8,
+      o: 0.4 + Math.random() * 0.5,
+      c: ['#fff', '#e4162b', '#d4af37'][Math.random() * 3 | 0]
+    }));
+  }
+
+  rs();
+  addEventListener('resize', rs);
+
+  (function tick() {
+    x.clearRect(0, 0, W, H);
+    flakes.forEach(f => {
+      f.y += f.s;
+      f.x += Math.sin(f.y / 50) * 0.3;
+      if (f.y > H) {
+        f.y = -5;
+        f.x = Math.random() * W;
+      }
+      x.globalAlpha = f.o;
+      x.fillStyle = f.c;
+      x.beginPath();
+      x.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      x.fill();
+    });
+    requestAnimationFrame(tick);
+  })();
+})();
+
+/* Confetti */
+function confetti(n) {
+  const c = $('confetti'), x = c.getContext('2d');
+  c.width = innerWidth;
+  c.height = innerHeight;
+  const cols = ['#e4162b', '#d4af37', '#fff', '#000'];
+  const ps = Array.from({ length: n }, () => ({
+    x: innerWidth / 2,
+    y: innerHeight * 0.35,
+    vx: (Math.random() - 0.5) * 14,
+    vy: -6 - Math.random() * 10,
+    r: 3 + Math.random() * 6,
+    c: cols[Math.random() * cols.length | 0],
+    a: Math.random() * 6
+  }));
+
+  let t = 0;
+  (function f() {
+    x.clearRect(0, 0, c.width, c.height);
+    ps.forEach(p => {
+      p.vy += 0.35;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.a += 0.2;
+      x.save();
+      x.translate(p.x, p.y);
+      x.rotate(p.a);
+      x.fillStyle = p.c;
+      x.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.6);
+      x.restore();
+    });
+    if (t++ < 140) requestAnimationFrame(f);
+    else x.clearRect(0, 0, c.width, c.height);
+  })();
+}
 </script>
-</body></html>
+</body>
+</html>
