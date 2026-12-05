@@ -1,85 +1,118 @@
 <!doctype html>
 <html lang="uk"><head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Миколай в Elfbarstore</title>
+<title>!!! МИКОЛАЙ В ELFBARSTORE !!!</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pangolin&family=Lobster&family=Rubik+Wet+Paint&family=Press+Start+2P&family=Ruslan+Display&family=Neucha&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--navy:#0d0d0f;--navy2:#2a0a0f;--red:#e4162b;--red2:#ff3b4e;--gold:#ffffff;--white:#fff;--grey:#a3a3a8;--card:#ffffff;--dark:#111}
+/* УВАГА: потворність навмисна. Стиль «домашня сторінка 2003 року». */
+:root{color-scheme:only light;--lime:#39ff14;--pink:#ff00ff;--cyan:#00ffff;--yel:#ffff00;--org:#ff6600;--pur:#9900ff;--blu:#0000ff;--red:#ff0000}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{font-family:Montserrat,system-ui,sans-serif;background:radial-gradient(900px 520px at 50% -150px,#3a0d14,var(--navy) 62%);color:var(--white);min-height:100vh;overflow-x:hidden;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+html,body{min-height:100%}
+body{font-family:Pangolin,"Comic Sans MS","Comic Sans",cursive;color:#000;overflow-x:hidden;padding-bottom:max(24px,env(safe-area-inset-bottom));
+  background:
+    repeating-conic-gradient(var(--lime) 0 25%, var(--pink) 0 50%) 0 0/48px 48px;
+  animation:bgmove 3s linear infinite}
+@keyframes bgmove{to{background-position:48px 96px}}
+body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,0,.35) 0 14px,transparent 14px 28px);pointer-events:none;z-index:0;animation:bgmove 1.5s linear infinite reverse}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
-.wrap{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:18px 16px 24px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.brand{font-weight:900;font-size:13px;letter-spacing:.5px;background:#fff;color:#111;border-radius:999px;padding:6px 12px}.brand b{color:var(--red)}
-.date{background:var(--red);border-radius:12px;padding:6px 10px;font-weight:800;font-size:12px}
-h1{font-weight:900;font-size:30px;line-height:1.05;margin:10px 0 2px}
-h1{color:#fff}h1 span{color:var(--red2);display:block;font-size:20px;margin-top:4px}
-.sub{color:var(--grey);font-size:13px;font-weight:600;margin-bottom:14px}
-.wheelbox{position:relative;width:min(88vw,340px);height:min(88vw,340px);margin:10px auto 6px}
-.pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid var(--gold);z-index:3;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
-.rim{position:absolute;inset:-8px;border-radius:50%;background:conic-gradient(#fff,#e4162b,#fff,#e4162b,#fff);box-shadow:0 0 0 6px var(--navy),0 18px 50px rgba(0,0,0,.6);z-index:1}
-.rim i{position:absolute;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff,0 0 4px #ffd;top:50%;left:50%;margin:-4.5px}
-canvas{position:relative;z-index:2;width:100%;height:100%;border-radius:50%;transition:transform 5.2s cubic-bezier(.12,.82,.1,1);display:block}
-.hub{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:var(--red);z-index:3;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 0 0 5px #fff,0 6px 16px rgba(0,0,0,.5)}
-.btn{display:block;width:100%;border:0;border-radius:18px;padding:17px;font:900 18px Montserrat,sans-serif;color:#fff;background:linear-gradient(180deg,var(--red2),var(--red));box-shadow:0 8px 24px rgba(228,22,43,.45);margin-top:16px;cursor:pointer;letter-spacing:.3px}
-.btn:disabled{opacity:.45;box-shadow:none}
-.btn.gold{background:#fff;color:#111;box-shadow:0 8px 24px rgba(255,255,255,.15)}
-.btn.ghost{background:#111;color:#fff;border:2px solid var(--red);box-shadow:none;font-size:15px;padding:14px}
-.spins{text-align:center;color:var(--grey);font-size:13px;font-weight:700;margin-top:10px}
-.spins b{color:#fff;font-size:15px}
-.card{background:var(--card);color:var(--dark);border-radius:22px;padding:16px;margin-top:18px}
-.card h3{font-size:16px;font-weight:900;margin-bottom:8px}
-.prize{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eef0f4}
+.wrap{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:10px 10px 24px}
+marquee{display:block;background:var(--blu);color:var(--yel);font:22px "Press Start 2P",monospace;padding:10px 0;border:5px ridge var(--yel);text-shadow:3px 3px 0 var(--red)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:10px 0 4px}
+.brand{font:18px "Rubik Wet Paint",cursive;background:var(--cyan);color:var(--red);padding:6px 10px;border:4px dotted var(--pur);transform:rotate(-4deg)}
+.brand b{color:var(--blu);font-weight:400}
+.date{font:13px "Press Start 2P",monospace;background:var(--red);color:var(--yel);padding:8px;border:4px outset var(--yel);transform:rotate(5deg);animation:blink .6s steps(1) infinite}
+@keyframes blink{50%{background:var(--yel);color:var(--red)}}
+h1{font:46px/1 "Ruslan Display",Impact,fantasy;text-align:center;margin:14px 0 6px;color:var(--yel);
+  -webkit-text-stroke:2px #000;
+  text-shadow:3px 3px 0 var(--red),6px 6px 0 var(--org),9px 9px 0 var(--pink),12px 12px 0 var(--blu),15px 15px 0 #000;
+  animation:wob 1.2s ease-in-out infinite alternate}
+@keyframes wob{from{transform:rotate(-3deg) scale(1)}to{transform:rotate(3deg) scale(1.06)}}
+h1 span{display:block;margin-top:14px;font:28px Lobster,cursive;-webkit-text-stroke:0;text-shadow:2px 2px 0 #fff,-2px -2px 0 var(--lime);
+  background:linear-gradient(90deg,red,orange,yellow,lime,cyan,blue,magenta,red);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rainbow 1.5s linear infinite}
+@keyframes rainbow{to{background-position:200% 0}}
+.sub{font:20px Neucha,cursive;text-align:center;background:var(--yel);border:3px dashed var(--red);padding:6px;margin:6px 0 10px;transform:rotate(-1deg)}
+.sub::before,.sub::after{content:"🔥👉 ";}.sub::after{content:" 👈🔥"}
+.wheelbox{position:relative;width:min(90vw,350px);height:min(90vw,350px);margin:26px auto 10px}
+.pointer{position:absolute;left:50%;top:-44px;transform:translateX(-50%);z-index:4;font-size:52px;line-height:1;animation:bounce .4s ease-in-out infinite alternate;filter:drop-shadow(3px 3px 0 #000)}
+.pointer::before{content:"👇"}
+@keyframes bounce{to{transform:translateX(-50%) translateY(10px)}}
+.rim{position:absolute;inset:-14px;border-radius:50%;background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red);z-index:1;animation:spin 2s linear infinite;border:6px dashed #000}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rim i{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;top:50%;left:50%;margin:-6px;box-shadow:0 0 8px #fff;animation:lamp .3s steps(1) infinite}
+.rim i:nth-child(odd){animation-delay:.15s}
+@keyframes lamp{50%{background:var(--red)}}
+canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50%;transition:transform 5.2s cubic-bezier(.12,.82,.1,1);display:block;border:5px solid #000}
+.hub{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px;border-radius:50%;background:var(--yel);z-index:3;display:flex;align-items:center;justify-content:center;font-size:44px;border:5px double var(--red);animation:spin 1s linear infinite reverse}
+.btn{display:block;width:100%;padding:16px 10px;margin-top:16px;cursor:pointer;font:24px "Ruslan Display",Impact,fantasy;letter-spacing:1px;color:var(--yel);
+  -webkit-text-stroke:1px #000;text-shadow:3px 3px 0 #000;
+  background:linear-gradient(180deg,var(--red),var(--org) 50%,var(--red));border:8px outset var(--org);border-radius:0;
+  animation:shake .5s ease-in-out infinite}
+.btn:active{border-style:inset}
+@keyframes shake{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg) scale(1.03)}}
+.btn:disabled{animation:none;filter:grayscale(1) contrast(.7);opacity:.75}
+.btn.gold{font:15px "Press Start 2P",monospace;color:var(--blu);-webkit-text-stroke:0;text-shadow:2px 2px 0 var(--pink);background:repeating-linear-gradient(90deg,var(--lime) 0 20px,var(--cyan) 20px 40px);border-color:var(--lime);animation:shake .7s ease-in-out infinite reverse;line-height:1.6}
+.btn.ghost{font:18px Lobster,cursive;color:#fff;-webkit-text-stroke:0;text-shadow:2px 2px 0 var(--pink);background:var(--pur);border:6px ridge var(--pink);animation:none}
+.spins{text-align:center;font:18px Pangolin,cursive;margin-top:10px;background:#fff;border:4px double var(--blu);padding:6px;color:var(--red)}
+.spins b{font:22px "Press Start 2P",monospace;color:var(--blu);animation:blink .5s steps(1) infinite}
+.card{background:var(--yel);color:#000;padding:14px;margin-top:20px;border:8px ridge var(--pink);box-shadow:10px 10px 0 var(--blu),-6px -6px 0 var(--lime);transform:rotate(1deg)}
+.card:nth-of-type(odd){transform:rotate(-1.5deg);background:var(--cyan)}
+.card h3{font:30px Lobster,cursive;color:var(--red);text-shadow:2px 2px 0 var(--lime),4px 4px 0 #000;margin-bottom:8px;text-align:center;text-decoration:underline wavy var(--pur)}
+.prize{display:flex;align-items:center;gap:8px;padding:10px 6px;border-top:3px dotted var(--red);background:rgba(255,255,255,.55)}
 .prize:first-of-type{border-top:0}
-.prize .e{font-size:26px;width:36px;text-align:center}
-.prize .t{flex:1;font-weight:700;font-size:13px;line-height:1.25}
-.prize .c{font-weight:900;font-size:13px;background:#f3f4f8;border-radius:10px;padding:6px 8px;letter-spacing:.5px;white-space:nowrap}
-.prize.used{opacity:.45}.prize.used .c{text-decoration:line-through}
-.muted{color:#6b7280;font-size:12px;font-weight:600;line-height:1.4}
-.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:8px}
-.legend div{font-size:12px;font-weight:700;color:#2a2f3a}
-.legend div.top{color:var(--red)}
-.date{background:#fff;color:#111}
-.stripes{height:14px;margin-top:18px;border-radius:4px;background:repeating-linear-gradient(135deg,var(--red) 0 18px,#fff 18px 36px)}
-.foot{color:var(--grey);font-size:11px;font-weight:600;line-height:1.5;margin-top:16px;text-align:center}
-/* модалка виграшу */
-.modal{position:fixed;inset:0;background:rgba(5,9,20,.82);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
-.modal.on{display:flex}
-.mbox{background:#fff;color:var(--dark);border-radius:26px;padding:24px 20px;width:100%;max-width:380px;text-align:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
-@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
-.mbox .big{font-size:64px;line-height:1;margin-bottom:6px}
-.mbox h2{font-size:22px;font-weight:900;margin:4px 0 6px}
-.mbox p{font-weight:700;font-size:15px;line-height:1.3}
-.code{margin:14px auto 6px;background:#111;color:#fff;font-weight:900;font-size:26px;letter-spacing:2px;border-radius:14px;padding:12px}
-.mbox .muted{margin-top:6px}
-.confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
-.row{display:flex;gap:10px;margin-top:14px}.row .btn{margin-top:0;flex:1;padding:14px 8px;font-size:15px}
-.mbox .btn.ghost{color:#111;background:#f3f4f8;border:2px solid #e5e7eb}
-.prize .c{cursor:pointer}.prize .c:active{background:#e4162b;color:#fff}
-.age{position:fixed;inset:0;background:rgba(8,8,10,.96);display:none;align-items:center;justify-content:center;z-index:80;padding:20px}
+.prize .e{font-size:34px;width:40px;text-align:center;animation:spin 3s linear infinite}
+.prize .t{flex:1;font:16px Neucha,cursive;line-height:1.2}
+.prize .c{font:12px "Press Start 2P",monospace;background:#000;color:var(--lime);padding:8px 6px;border:3px outset var(--lime);white-space:nowrap;cursor:pointer;animation:blink 1s steps(1) infinite}
+.prize.used{opacity:.4;filter:grayscale(1)}.prize.used .c{text-decoration:line-through;animation:none}
+.muted{font:16px Neucha,cursive;color:var(--blu);line-height:1.3}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.legend div{font:17px Pangolin,cursive;background:#fff;border:3px dashed var(--org);padding:4px 6px}
+.legend div:nth-child(odd){background:var(--lime)}.legend div:nth-child(3n){background:var(--pink);color:#fff}
+.legend div.top{grid-column:1/-1;text-align:center;font:16px "Press Start 2P",monospace;background:var(--red);color:var(--yel);animation:blink .4s steps(1) infinite;padding:10px}
+.stripes{height:34px;margin-top:22px;background:repeating-linear-gradient(135deg,var(--yel) 0 18px,#000 18px 36px);border:4px solid #000;position:relative}
+.stripes::after{content:"🚧 UNDER CONSTRUCTION 🚧";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:10px "Press Start 2P",monospace;color:#fff;background:rgba(0,0,0,.55)}
+.foot{font:14px Pangolin,cursive;text-align:center;margin-top:10px;background:#fff;border:3px dotted var(--pur);padding:6px;line-height:1.4}
+.foot::after{content:"\A✨ Найкраще видно в Internet Explorer 6 ✨";white-space:pre;color:var(--red)}
+/* вікно 18+ */
+.age{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:80;padding:16px;background:repeating-radial-gradient(circle,var(--red) 0 20px,#000 20px 40px);animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{filter:hue-rotate(90deg)}}
 .age.on{display:flex}
-.abox{background:#fff;color:#111;border-radius:26px;padding:26px 20px 18px;width:100%;max-width:380px;text-align:center}
-.a18{display:inline-flex;align-items:center;justify-content:center;width:76px;height:76px;border-radius:50%;border:6px solid var(--red);color:var(--red);font-weight:900;font-size:26px;margin-bottom:10px}
-.abox h2{font-size:22px;font-weight:900;margin-bottom:8px}
-.abox p{font-size:13px;font-weight:600;color:#555;line-height:1.4}
-.chk{display:flex;gap:12px;align-items:center;text-align:left;background:#f3f4f8;border-radius:14px;padding:14px;margin-top:16px;cursor:pointer;font-weight:800;font-size:14px;line-height:1.3}
-.chk input{width:26px;height:26px;flex:0 0 26px;accent-color:#e4162b}
+.abox{background:var(--yel);color:#000;padding:22px 16px 16px;width:100%;max-width:380px;text-align:center;border:10px ridge var(--lime);box-shadow:12px 12px 0 #000;transform:rotate(-2deg)}
+.a18{display:inline-flex;align-items:center;justify-content:center;width:96px;height:96px;border-radius:50%;background:var(--red);color:var(--yel);font:28px "Press Start 2P",monospace;border:6px dashed #000;margin-bottom:10px;animation:spin 3s linear infinite}
+.abox h2{font:30px "Ruslan Display",Impact,fantasy;color:var(--pink);-webkit-text-stroke:1px #000;text-shadow:3px 3px 0 var(--blu);margin-bottom:8px}
+.abox p{font:17px Neucha,cursive;line-height:1.3}
+.chk{display:flex;gap:12px;align-items:center;text-align:left;background:var(--cyan);border:5px outset var(--pink);padding:12px;margin-top:14px;cursor:pointer;font:18px Pangolin,cursive;line-height:1.2}
+.chk input{width:34px;height:34px;flex:0 0 34px;accent-color:#ff00ff}
 .abox .btn{margin-top:14px}
-.abox .btn.ghost{background:transparent;color:#888;border:0;font-size:13px;padding:8px;margin-top:6px}
-.blocked{font-weight:800;color:#111;margin-top:10px}
-.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#111;color:#fff;border:2px solid var(--red);border-radius:14px;padding:10px 16px;font-weight:800;font-size:14px;opacity:0;transition:.25s;z-index:70;pointer-events:none}
-.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.abox .btn.ghost{font:16px Neucha,cursive;background:#fff;color:#555;border:3px dotted #999;text-shadow:none;padding:8px;margin-top:8px}
+/* модалка виграшу */
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:50;padding:16px;background:repeating-conic-gradient(var(--yel) 0 10deg,var(--pink) 10deg 20deg);animation:spin 8s linear infinite}
+.modal.on{display:flex}
+.mbox{background:#fff;padding:20px 14px;width:100%;max-width:380px;text-align:center;border:10px ridge var(--pink);box-shadow:0 0 0 8px var(--lime),0 0 0 16px var(--blu),14px 14px 0 16px #000;animation:pop .5s cubic-bezier(.2,1.8,.4,1),unspin 8s linear infinite}
+@keyframes unspin{to{transform:rotate(-360deg)}}
+@keyframes pop{from{transform:scale(.2) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
+.mbox .big{font-size:84px;line-height:1;animation:bounce2 .4s ease-in-out infinite alternate}
+@keyframes bounce2{to{transform:translateY(-12px) scale(1.15)}}
+.mbox h2{font:36px "Rubik Wet Paint",cursive;color:var(--red);text-shadow:3px 3px 0 var(--yel),6px 6px 0 #000;margin:6px 0}
+.mbox p{font:20px Neucha,cursive}
+.code{margin:12px auto 6px;background:#000;color:var(--lime);font:22px "Press Start 2P",monospace;padding:14px;border:6px outset var(--lime);animation:blink .5s steps(1) infinite}
+.row{display:flex;gap:8px;margin-top:12px}.row .btn{margin-top:0;flex:1;font-size:16px;padding:12px 4px}
+.mbox .btn.ghost{font:16px Lobster,cursive}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) rotate(-3deg) scale(.6);background:var(--lime);color:#000;border:5px outset var(--pink);padding:12px 16px;font:18px Pangolin,cursive;opacity:0;transition:.2s;z-index:90;pointer-events:none;box-shadow:6px 6px 0 #000}
+.toast.on{opacity:1;transform:translateX(-50%) rotate(-3deg) scale(1)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:3s!important}}
 </style></head>
 <body>
 <canvas id="snow"></canvas>
 <div class="wrap">
-  <div class="top"><div class="brand">ELFBARSTORE <b>× МИКОЛАЙ</b></div><div class="date">6 · 7 · 8 ГРУДНЯ</div></div>
-  <h1>СВЯТКОВА РУЛЕТКА<span>подарунок у кожне замовлення</span></h1>
-  <div class="sub">Крути, виграй приз і назви код менеджеру при замовленні</div>
+  <marquee scrollamount="9">🎅🎅🎅 УВАГА!!! МИКОЛАЙ ПРИЙШОВ!!! ПОДАРУНОК У КОЖНЕ ЗАМОВЛЕННЯ!!! КРУТИ ЗАРАЗ!!! 🎁🎁🎁 🔥🔥🔥</marquee>
+  <div class="top"><div class="brand">ELFBARSTORE <b>× МИКОЛАЙ</b></div><div class="date">6·7·8 ГРУДНЯ</div></div>
+  <h1>СВЯТКОВА РУЛЕТКА!!!<span>подарунок у кожне замовлення</span></h1>
+  <div class="sub">Крути, виграй приз і назви код менеджеру</div>
 
   <div class="wheelbox">
     <div class="pointer"></div>
@@ -89,17 +122,17 @@ canvas{position:relative;z-index:2;width:100%;height:100%;border-radius:50%;tran
   </div>
   <button class="btn" id="spinBtn" disabled>КРУТИТИ</button>
   <div class="spins" id="spins">Завантаження…</div>
-  <button class="btn gold" id="shareBtn">👥 ЗАПРОСИТИ ДРУГА · +1 СПІН</button>
+  <button class="btn gold" id="shareBtn">👥 ЗАПРОСИ ДРУГА = +1 СПІН!!!</button>
 
   <div class="card" id="prizesCard" style="display:none">
-    <h3>🎁 Твої виграші</h3>
+    <h3>🎁 Твої виграші 🎁</h3>
     <div id="prizes"></div>
     <div class="muted" style="margin-top:8px">До одного замовлення можна додати один приз, обирай найкращий. Тисни на код, щоб скопіювати, або одразу «Замовити з призом»: коди підставляться в повідомлення менеджеру.</div>
-    <button class="btn ghost" id="orderBtn" style="margin-top:12px">📩 ЗАМОВИТИ З ПРИЗОМ</button>
+    <button class="btn ghost" id="orderBtn" style="margin-top:12px">📩 ЗАМОВИТИ З ПРИЗОМ 📩</button>
   </div>
 
   <div class="card">
-    <h3>Що на рулетці</h3>
+    <h3>Що на рулетці???</h3>
     <div class="legend" id="legend"></div>
     <div class="muted" style="margin-top:10px">Приз дійсний із замовленням від 300 ₴ з 6 по 8 грудня. Один приз на одне замовлення. Опт і дроп участі не беруть.</div>
   </div>
@@ -109,10 +142,10 @@ canvas{position:relative;z-index:2;width:100%;height:100%;border-radius:50%;tran
 
 <div class="age" id="age"><div class="abox">
   <div class="a18">18+</div>
-  <h2>Тобі вже є 18?</h2>
+  <h2>ТОБІ Є 18???</h2>
   <p>Рулетка й подарунки Elfbarstore лише для повнолітніх. Продаж вейпів і рідин особам до 18 років заборонений законом.</p>
   <label class="chk"><input type="checkbox" id="ageChk"><span>Підтверджую, що мені виповнилося 18 років</span></label>
-  <button class="btn" id="ageBtn" disabled>УВІЙТИ</button>
+  <button class="btn" id="ageBtn" disabled>УВІЙТИ!!!</button>
   <button class="btn ghost" id="ageNo">Мені немає 18</button>
 </div></div>
 
@@ -122,27 +155,27 @@ canvas{position:relative;z-index:2;width:100%;height:100%;border-radius:50%;tran
   <p id="mText"></p>
   <div class="code" id="mCode"></div>
   <div class="muted">Код збережено в списку виграшів</div>
-  <div class="row"><button class="btn ghost" id="mCopy">📋 СКОПІЮВАТИ КОД</button><button class="btn" id="mOk">СУПЕР</button></div>
+  <div class="row"><button class="btn ghost" id="mCopy">📋 КОПІЮВАТИ</button><button class="btn" id="mOk">СУПЕР!!!</button></div>
 </div></div>
 <canvas class="confetti" id="confetti"></canvas>
 <div class="toast" id="toast">Скопійовано</div>
 
 <script>
 const tgApp = window.Telegram && Telegram.WebApp;
-if (tgApp) { tgApp.ready(); tgApp.expand(); try{tgApp.setHeaderColor('#0d0d0f');tgApp.setBackgroundColor('#0d0d0f');}catch(e){} }
+if (tgApp) { tgApp.ready(); tgApp.expand(); try{tgApp.setHeaderColor('#ff00ff');tgApp.setBackgroundColor('#39ff14');}catch(e){} }
 const API = 'https://gxsklslbwbgqsavswgob.supabase.co/functions/v1/mykolai';
 const initData = tgApp ? tgApp.initData : '';
 const refParam = new URLSearchParams(location.search).get('ref') || (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.start_param) || '';
 
 const SECT = [
-  {key:'shot',  label:'ICE / SOUR SHOT', emoji:'🧊', bg:'#e4162b', fg:'#fff'},
-  {key:'booster',label:'НІКОБУСТЕР',    emoji:'💧', bg:'#fff', fg:'#111'},
-  {key:'p1',    label:'P1 10 МЛ',        emoji:'🍉', bg:'#111', fg:'#fff'},
-  {key:'xros',  label:'XROS MINI',       emoji:'👑', bg:'#fff', fg:'#e4162b'},
-  {key:'elix',  label:'ELIX 10 МЛ',      emoji:'🍏', bg:'#e4162b', fg:'#fff'},
-  {key:'ch10',  label:'CHASER 10 МЛ',    emoji:'🍒', bg:'#fff', fg:'#111'},
-  {key:'disc10',label:'−10 %',           emoji:'🔥', bg:'#111', fg:'#fff'},
-  {key:'ch30',  label:'CHASER 30 МЛ',    emoji:'🎁', bg:'#e4162b', fg:'#fff'},
+  {key:'shot',  label:'ICE / SOUR SHOT', emoji:'🧊', bg:'#00ffff', fg:'#ff0000', font:'Lobster'},
+  {key:'booster',label:'НІКОБУСТЕР',    emoji:'💧', bg:'#ff00ff', fg:'#ffff00', font:'Pangolin'},
+  {key:'p1',    label:'P1 10 МЛ',        emoji:'🍉', bg:'#39ff14', fg:'#0000ff', font:'Rubik Wet Paint'},
+  {key:'xros',  label:'XROS MINI!!!',    emoji:'👑', bg:'#ffff00', fg:'#ff0000', font:'Ruslan Display'},
+  {key:'elix',  label:'ELIX 10 МЛ',      emoji:'🍏', bg:'#ff6600', fg:'#ffffff', font:'Neucha'},
+  {key:'ch10',  label:'CHASER 10 МЛ',    emoji:'🍒', bg:'#9900ff', fg:'#39ff14', font:'Lobster'},
+  {key:'disc10',label:'−10 %!!!',        emoji:'🔥', bg:'#0000ff', fg:'#ffff00', font:'Ruslan Display'},
+  {key:'ch30',  label:'CHASER 30 МЛ',    emoji:'🎁', bg:'#ff0000', fg:'#00ffff', font:'Pangolin'},
 ];
 const N = SECT.length, SEG = 2*Math.PI/N;
 const cv = document.getElementById('wheel'), cx = cv.getContext('2d');
@@ -153,15 +186,17 @@ function drawWheel(){
     const a0 = -Math.PI/2 + i*SEG - SEG/2, a1 = a0 + SEG;
     cx.beginPath(); cx.moveTo(c,c); cx.arc(c,c,R,a0,a1); cx.closePath();
     cx.fillStyle = s.bg; cx.fill();
-    cx.strokeStyle = '#fff'; cx.lineWidth = 5; cx.stroke();
+    cx.setLineDash([18,10]); cx.strokeStyle = '#000'; cx.lineWidth = 8; cx.stroke(); cx.setLineDash([]);
     cx.save(); cx.translate(c,c); cx.rotate(a0 + SEG/2);
-    cx.textAlign = 'right'; cx.fillStyle = s.fg || '#fff';
-    cx.font = '900 30px Montserrat, sans-serif'; cx.fillText(s.label, R-70, 10);
+    cx.textAlign = 'right'; cx.font = '34px "'+s.font+'", "Comic Sans MS", cursive';
+    cx.lineWidth = 7; cx.strokeStyle = '#000'; cx.strokeText(s.label, R-70, 12);
+    cx.fillStyle = s.fg || '#fff'; cx.fillText(s.label, R-70, 12);
     cx.font = '46px sans-serif'; cx.fillText(s.emoji, R-18, 16);
     cx.restore();
   });
 }
 drawWheel();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawWheel);
 // лампочки на ободі
 const rim = document.getElementById('rim');
 for (let i=0;i<24;i++){ const b=document.createElement('i'); const a=i/24*2*Math.PI; const r=rim.clientWidth/2-5; b.style.transform='translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r+'px)'; rim.appendChild(b); }
@@ -175,7 +210,7 @@ async function api(path, body){
 function render(){
   if (!state) return;
   const left = state.spins_left;
-  $('spinBtn').textContent = left>0 ? ('🎰 КРУТИТИ · ' + left) : 'СПІНИ ЗАКІНЧИЛИСЬ';
+  $('spinBtn').textContent = left>0 ? ('🎰 КРУТИ!!! ('+left+') 🎰') : 'СПІНИ ВСЬО 😭';
   $('spinBtn').disabled = !(left>0 && state.active && state.age_ok) || spinning;
   $('spins').innerHTML = state.active
     ? ('Спінів: <b>'+left+'</b> із '+state.spins_total+' · друзів запрошено: <b>'+state.friends+'</b>/3')
@@ -223,7 +258,7 @@ $('spinBtn').onclick = async ()=>{
   setTimeout(()=>{
     state = r.state; spinning=false; render();
     $('mEmoji').textContent = r.prize.emoji;
-    $('mTitle').textContent = r.prize.key==='xros' ? 'ДЖЕКПОТ! 👑' : 'Ти виграв!';
+    $('mTitle').textContent = r.prize.key==='xros' ? 'ДЖЕКПОТ!!! 👑👑👑' : 'ТИ ВИГРАВ!!!';
     $('mText').textContent = r.prize.title;
     $('mCode').textContent = r.prize.code;
     $('modal').classList.add('on');
@@ -254,10 +289,10 @@ $('shareBtn').onclick = ()=>{
 $('orderBtn').onclick = ()=>{ const u='https://t.me/'+(state?state.manager:'elfbarstore_manager')+'?text='+encodeURIComponent(managerDraft()); if (tgApp && tgApp.openTelegramLink) tgApp.openTelegramLink(u); else window.open(u,'_blank'); };
 
 // сніг
-(function(){ const c=$('snow'), x=c.getContext('2d'); let W,Hh,fl=[]; function rs(){W=c.width=innerWidth;Hh=c.height=innerHeight; fl=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*Hh,r:1+Math.random()*2.5,s:.4+Math.random()*1.1,o:.25+Math.random()*.6}));} rs(); addEventListener('resize',rs);
-  (function tick(){ x.clearRect(0,0,W,Hh); fl.forEach(f=>{ f.y+=f.s; f.x+=Math.sin(f.y/40)*.3; if(f.y>Hh){f.y=-5;f.x=Math.random()*W;} x.globalAlpha=f.o; x.fillStyle='#fff'; x.beginPath(); x.arc(f.x,f.y,f.r,0,7); x.fill(); }); requestAnimationFrame(tick); })(); })();
+(function(){ const c=$('snow'), x=c.getContext('2d'); let W,Hh,fl=[]; function rs(){W=c.width=innerWidth;Hh=c.height=innerHeight; fl=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*Hh,r:2+Math.random()*4,s:.4+Math.random()*1.1,o:.5+Math.random()*.5,c:['#fff','#ff00ff','#00ffff','#ffff00','#39ff14'][Math.random()*5|0]}));} rs(); addEventListener('resize',rs);
+  (function tick(){ x.clearRect(0,0,W,Hh); fl.forEach(f=>{ f.y+=f.s; f.x+=Math.sin(f.y/40)*.3; if(f.y>Hh){f.y=-5;f.x=Math.random()*W;} x.globalAlpha=f.o; x.fillStyle=f.c; x.beginPath(); x.arc(f.x,f.y,f.r,0,7); x.fill(); }); requestAnimationFrame(tick); })(); })();
 // конфеті
-function confetti(n){ const c=$('confetti'), x=c.getContext('2d'); c.width=innerWidth; c.height=innerHeight; const cols=['#e4162b','#fff','#ff3b4e','#fff','#e4162b','#ffd6da'];
+function confetti(n){ const c=$('confetti'), x=c.getContext('2d'); c.width=innerWidth; c.height=innerHeight; const cols=['#ff0000','#ff6600','#ffff00','#39ff14','#00ffff','#0000ff','#ff00ff'];
   const ps=Array.from({length:n},()=>({x:innerWidth/2,y:innerHeight*0.35,vx:(Math.random()-0.5)*14,vy:-6-Math.random()*10,r:4+Math.random()*5,c:cols[Math.random()*cols.length|0],a:Math.random()*6}));
   let t=0; (function f(){ x.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.vy+=0.35;p.x+=p.vx;p.y+=p.vy;p.a+=0.2; x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*0.6);x.restore();}); if(t++<140) requestAnimationFrame(f); else x.clearRect(0,0,c.width,c.height); })(); }
 </script>
