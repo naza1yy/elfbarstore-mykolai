@@ -104,7 +104,7 @@ canvas{position:relative;z-index:2;width:100%;height:100%;border-radius:50%;tran
 <script>
 const tgApp = window.Telegram && Telegram.WebApp;
 if (tgApp) { tgApp.ready(); tgApp.expand(); try{tgApp.setHeaderColor('#0d0d0f');tgApp.setBackgroundColor('#0d0d0f');}catch(e){} }
-const API = location.pathname.replace(/\/$/, '');
+const API = 'https://gxsklslbwbgqsavswgob.supabase.co/functions/v1/mykolai';
 const initData = tgApp ? tgApp.initData : '';
 const refParam = new URLSearchParams(location.search).get('ref') || (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.start_param) || '';
 
