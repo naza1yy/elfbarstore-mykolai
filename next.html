@@ -21,7 +21,8 @@ body.shake{animation:shake .6s cubic-bezier(.36,.07,.19,.97) both}
 .tools{display:flex;gap:6px;align-items:center}
 .date{background:#fff;color:#111;border-radius:12px;padding:6px 10px;font-weight:800;font-size:12px;white-space:nowrap}
 .ico{width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.hello{color:var(--grey);font-size:13px;font-weight:700;margin-top:8px;min-height:16px}
+.hellorow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.hello{color:var(--grey);font-size:13px;font-weight:700;min-height:16px}
 .hello b{color:#fff}
 h1{font-weight:900;font-size:30px;line-height:1.05;margin:4px 0 2px;color:#fff}
 h1 span{color:var(--red2);display:block;font-size:20px;margin-top:4px}
@@ -103,8 +104,9 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
 .links{display:flex;gap:8px;margin-top:14px}
 .links a,.links button{flex:1;text-align:center;text-decoration:none;color:#fff;background:rgba(255,255,255,.08);border:0;border-radius:14px;padding:11px 6px;font:800 12px Montserrat,sans-serif;cursor:pointer}
 .foot{color:var(--grey);font-size:11px;font-weight:600;line-height:1.5;margin-top:16px;text-align:center}
-.banner{position:fixed;left:0;right:0;top:0;z-index:95;background:#111;color:#fff;text-align:center;font-weight:800;font-size:13px;padding:10px;border-bottom:2px solid var(--red);transform:translateY(-100%);transition:transform .3s}
-.banner.on{transform:none}
+.banner{position:fixed;left:0;right:0;top:0;z-index:95;background:#111;color:#fff;text-align:center;font-weight:800;font-size:13px;padding:10px;border-bottom:2px solid var(--red);display:none;animation:drop .3s ease}
+.banner.on{display:block}
+@keyframes drop{from{transform:translateY(-100%)}}
 .state{display:none;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px;margin-top:14px;text-align:center;font-weight:700;font-size:14px;line-height:1.4}
 .state.on{display:block}
 .state .btn{margin-top:10px;padding:12px;font-size:14px}
@@ -148,18 +150,15 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
 <div class="wrap">
   <div class="top">
     <div class="brand">ELFBARSTORE <b>× МИКОЛАЙ</b></div>
-    <div class="tools">
-      <button class="ico" id="soundBtn" aria-label="Звук">🔊</button>
-      <div class="date">6 · 7 · 8 ГРУДНЯ</div>
-    </div>
+    <div class="date">6 · 7 · 8 ГРУДНЯ</div>
   </div>
-  <div class="hello" id="hello"></div>
+  <div class="hellorow"><div class="hello" id="hello"></div><button class="ico" id="soundBtn" aria-label="Звук">🔊</button></div>
   <h1>СВЯТКОВА РУЛЕТКА<span>подарунок у кожне замовлення</span></h1>
   <div class="sub">Крути, виграй приз і назви код менеджеру при замовленні</div>
   <div class="lastday" id="lastday">🔥 ОСТАННІЙ ДЕНЬ МИКОЛАЯ</div>
   <div class="meta">
     <div class="chip" id="timerChip">До кінця акції<b id="timer">—</b></div>
-    <div class="chip">Уже розіграно<b id="given">—</b></div>
+    <div class="chip" id="givenChip" style="display:none">Уже розіграно<b id="given">—</b></div>
   </div>
   <div class="ticker" id="ticker"><div class="line" id="tickerLine"></div></div>
 
@@ -237,14 +236,15 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
 
 <script>
 const tgApp = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData !== undefined ? Telegram.WebApp : null;
-if (tgApp) { tgApp.ready(); tgApp.expand(); try{tgApp.setHeaderColor('#0d0d0f');tgApp.setBackgroundColor('#0d0d0f');tgApp.setBottomBarColor&&tgApp.setBottomBarColor('#0d0d0f');}catch(e){} }
+const TGV = v => !!(tgApp && tgApp.initData && tgApp.isVersionAtLeast && tgApp.isVersionAtLeast(v));
+if (tgApp) { tgApp.ready(); tgApp.expand(); try{ if(TGV('6.1')){tgApp.setHeaderColor('#0d0d0f');tgApp.setBackgroundColor('#0d0d0f');} if(TGV('7.10')) tgApp.setBottomBarColor('#0d0d0f'); }catch(e){} }
 const API = 'https://gxsklslbwbgqsavswgob.supabase.co/functions/v1/mykolai';
 const DEMO = new URLSearchParams(location.search).has('demo');
 const initData = tgApp ? tgApp.initData : '';
 const refParam = new URLSearchParams(location.search).get('ref') || (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.start_param) || '';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
-const haptic = (kind, v) => { try{ const h=tgApp&&tgApp.HapticFeedback; if(!h) { if(navigator.vibrate && kind!=='select') navigator.vibrate(kind==='notify'?[30,40,60]:15); return; } if(kind==='select') h.selectionChanged(); else if(kind==='notify') h.notificationOccurred(v||'success'); else h.impactOccurred(v||'light'); }catch(e){} };
+const haptic = (kind, v) => { try{ const h=TGV('6.1')&&tgApp.HapticFeedback; if(!h) { if(navigator.vibrate && kind!=='select') navigator.vibrate(kind==='notify'?[30,40,60]:15); return; } if(kind==='select') h.selectionChanged(); else if(kind==='notify') h.notificationOccurred(v||'success'); else h.impactOccurred(v||'light'); }catch(e){} };
 const store = { get:(k,d)=>{ try{ const v=localStorage.getItem('myk_'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }, set:(k,v)=>{ try{localStorage.setItem('myk_'+k,JSON.stringify(v));}catch(e){} } };
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function openLink(u){ if (tgApp && tgApp.openTelegramLink && /^https:\/\/t\.me\//.test(u)) tgApp.openTelegramLink(u); else window.open(u,'_blank'); }
@@ -273,7 +273,9 @@ function drawWheel(){
     cx.strokeStyle = '#fff'; cx.lineWidth = 5; cx.stroke();
     cx.save(); cx.translate(c,c); cx.rotate(a0 + SEG/2);
     cx.textAlign = 'right'; cx.fillStyle = s.fg || '#fff';
-    cx.font = '900 30px Montserrat, sans-serif'; cx.fillText(s.label, R-70, 10);
+    let fs = 30; cx.font = '900 '+fs+'px Montserrat, sans-serif';
+    while (cx.measureText(s.label).width > R-70-100 && fs > 18){ fs--; cx.font = '900 '+fs+'px Montserrat, sans-serif'; }
+    cx.fillText(s.label, R-70, fs/3);
     cx.font = '46px sans-serif'; cx.fillText(s.emoji, R-18, 16);
     cx.restore();
   });
@@ -309,7 +311,7 @@ function watchSpin(){
     const p=$('pointer'); p.classList.add('flick'); setTimeout(()=>p.classList.remove('flick'),70);
   }
   let d = Math.abs(ang-lastAng); if (d>Math.PI) d = 2*Math.PI-d;
-  $('wheelbox').classList.toggle('fast', d/(now-lastT||16)*1000 > 9);
+  $('wheelbox').classList.toggle('fast', d/(now-lastT||16)*1000 > 6);
   lastSector = sector; lastAng = ang; lastT = now;
   watchRaf = requestAnimationFrame(watchSpin);
 }
@@ -402,6 +404,7 @@ async function loadFeed(){
   const f = await api('/api/feed'); if (!f || !f.feed) return;
   feedCache = f;
   $('given').textContent = f.spins + ' ' + plural(f.spins,'подарунок','подарунки','подарунків');
+  $('givenChip').style.display = f.spins >= 20 ? '' : 'none';
   if (!f.feed.length) return;
   const items = f.feed.map(x=>'<span>'+esc(x.emoji)+' <b>'+esc(x.name)+'</b> виграє '+esc(x.short)+'</span>').join('');
   const line = $('tickerLine'); line.innerHTML = items + items;
@@ -449,12 +452,12 @@ const ERR = {slow:'Не так швидко 🙂 Секунду', paused:'Рул
 async function spin(){
   if (spinning || !state || state.spins_left<=0 || $('spinBtn').disabled) return;
   spinning = true; store.set('hinted', true); render(); ac();
-  try{ tgApp && tgApp.enableClosingConfirmation && tgApp.enableClosingConfirmation(); }catch(e){}
+  try{ TGV('6.2') && tgApp.enableClosingConfirmation(); }catch(e){}
   haptic('impact','medium');
   const r = await api('/api/spin');
   if (r.error || !r.prize){
     spinning=false;
-    try{ tgApp && tgApp.disableClosingConfirmation && tgApp.disableClosingConfirmation(); }catch(e){}
+    try{ TGV('6.2') && tgApp.disableClosingConfirmation(); }catch(e){}
     if(r.error==='no_spins') state.spins_left=0;
     if(r.error==='age') $('age').classList.add('on');
     if(r.error==='paused') state.status='paused';
@@ -472,7 +475,7 @@ async function spin(){
   const dur = REDUCED ? 2300 : 5300;
   setTimeout(()=>{
     stopWatch(); lampSpeed(420);
-    try{ tgApp && tgApp.disableClosingConfirmation && tgApp.disableClosingConfirmation(); }catch(e){}
+    try{ TGV('6.2') && tgApp.disableClosingConfirmation(); }catch(e){}
     state = r.state; spinning=false; render();
     const jack = r.prize.key==='xros';
     lastWin = r.prize;
@@ -520,7 +523,7 @@ function closeModal(){ $('modal').classList.remove('on'); backBtn(false); if (st
 $('mOk').onclick = closeModal;
 $('modal').addEventListener('click', e=>{ if (e.target===$('modal')) closeModal(); });
 addEventListener('keydown', e=>{ if (e.key==='Escape' && $('modal').classList.contains('on')) closeModal(); });
-function backBtn(on){ try{ if(!tgApp||!tgApp.BackButton) return; if(on){ tgApp.BackButton.show(); tgApp.BackButton.onClick(closeModal);} else { tgApp.BackButton.offClick(closeModal); tgApp.BackButton.hide(); } }catch(e){} }
+function backBtn(on){ try{ if(!TGV('6.1')) return; if(on){ tgApp.BackButton.show(); tgApp.BackButton.onClick(closeModal);} else { tgApp.BackButton.offClick(closeModal); tgApp.BackButton.hide(); } }catch(e){} }
 $('mCopy').onclick = ()=> copyText($('mCode').textContent);
 $('mCode').onclick = ()=> copyText($('mCode').textContent);
 $('mOrder').onclick = ()=>{ if (lastWin) orderWith(lastWin); };
@@ -552,7 +555,7 @@ $('shareBtn').onclick = ()=>{
 };
 $('copyRef').onclick = ()=>{ if (state) copyText(state.ref_link); };
 // додати рулетку на головний екран телефону (нові версії Telegram)
-try{ if (tgApp && tgApp.addToHomeScreen && tgApp.checkHomeScreenStatus){ tgApp.checkHomeScreenStatus(s=>{ if (s==='missed') $('homeBtn').style.display='block'; }); $('homeBtn').onclick=()=>tgApp.addToHomeScreen(); } }catch(e){}
+try{ if (TGV('8.0')){ tgApp.checkHomeScreenStatus(s=>{ if (s==='missed') $('homeBtn').style.display='block'; }); $('homeBtn').onclick=()=>tgApp.addToHomeScreen(); } }catch(e){}
 
 // ---------- сніг: реагує на рух пальця ----------
 let wind = 0, flakes = [], SW = 0, SH = 0;
