@@ -17,6 +17,8 @@ body{font-family:Montserrat,system-ui,sans-serif;background:radial-gradient(900p
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .brand{font-weight:900;font-size:13px;letter-spacing:.5px;background:#fff;color:#111;border-radius:999px;padding:6px 12px;white-space:nowrap}.brand b{color:var(--red)}
 .date{background:#fff;color:#111;border-radius:12px;padding:6px 10px;font-weight:800;font-size:12px;white-space:nowrap}
+.tools{display:flex;gap:6px;align-items:center}
+.ico{width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 h1{font-weight:900;font-size:30px;line-height:1.05;margin:10px 0 2px;color:#fff}
 h1 span{color:var(--red2);display:block;font-size:20px;margin-top:4px}
 .sub{color:var(--grey);font-size:13px;font-weight:600;margin-bottom:10px}
@@ -94,7 +96,7 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
 <body>
 <canvas id="snow"></canvas>
 <div class="wrap">
-  <div class="top"><div class="brand">ELFBARSTORE <b>× МИКОЛАЙ</b></div><div class="date">6 · 7 · 8 ГРУДНЯ</div></div>
+  <div class="top"><div class="brand">ELFBARSTORE <b>× МИКОЛАЙ</b></div><div class="tools"><button class="ico" id="soundBtn" aria-label="Звук">🔊</button><div class="date">6 · 7 · 8 ГРУДНЯ</div></div></div>
   <h1>СВЯТКОВА РУЛЕТКА<span>подарунок у кожне замовлення</span></h1>
   <div class="sub">Крути, виграй приз і назви код менеджеру при замовленні</div>
   <div class="meta">
@@ -200,6 +202,28 @@ const rim = $('rim');
 for (let i=0;i<24;i++){ const b=document.createElement('i'); const a=i/24*2*Math.PI; const r=rim.clientWidth/2-5; b.style.transform='translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r+'px)'; rim.appendChild(b); }
 
 let state = null, rot = 0, spinning = false;
+
+// звук: клацання на кожному секторі й мелодія виграшу
+let soundOn = true, actx = null;
+try{ soundOn = localStorage.getItem('myk_sound') !== '0'; }catch(e){}
+function ac(){ if (!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if (actx && actx.state==='suspended') actx.resume(); return actx; }
+function tone(freq, dur, type, vol, when){ if(!soundOn) return; const a=ac(); if(!a) return; const t=a.currentTime+(when||0); const o=a.createOscillator(), g=a.createGain(); o.type=type||'triangle'; o.frequency.value=freq; g.gain.setValueAtTime(vol||.15,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.02); }
+const tick = ()=> tone(1600, .03, 'square', .05);
+function jingle(jack){ const notes = jack ? [523,659,784,1047,784,1047,1319] : [659,784,988,1319]; notes.forEach((f,i)=> tone(f, .22, 'triangle', .14, i*.11)); if (jack) [262,330,392].forEach(f=>tone(f,1.2,'sine',.08,0)); }
+function paintSound(){ $('soundBtn').textContent = soundOn ? '🔊' : '🔇'; }
+paintSound();
+$('soundBtn').onclick = ()=>{ soundOn=!soundOn; try{ localStorage.setItem('myk_sound', soundOn?'1':'0'); }catch(e){} paintSound(); if(soundOn){ ac(); tone(880,.12,'triangle',.1); } toast(soundOn?'Звук увімкнено':'Звук вимкнено'); };
+// стежимо за кутом колеса під час спіну, щоб клацати на кожному секторі
+let watchRaf = 0, lastSector = null;
+function wheelAngle(){ const m = getComputedStyle(cv).transform; if (!m || m==='none') return 0; const v = m.match(/matrix\(([^)]+)\)/); if(!v) return 0; const [a,b] = v[1].split(',').map(Number); return Math.atan2(b,a); }
+function watchSpin(){
+  const ang = wheelAngle();
+  const sector = Math.floor(((ang + SEG/2) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI) / SEG);
+  if (lastSector!==null && sector!==lastSector){ tick(); haptic('impact','light'); }
+  lastSector = sector;
+  watchRaf = requestAnimationFrame(watchSpin);
+}
+function stopWatch(){ cancelAnimationFrame(watchRaf); lastSector=null; }
 async function api(path, body){
   const ctrl = new AbortController(); const to = setTimeout(()=>ctrl.abort(), 20000);
   try{
@@ -283,7 +307,7 @@ $('ageNo').onclick = ()=>{
 const ERR = {slow:'Не так швидко 🙂 Секунду', paused:'Рулетка на паузі, спробуй трохи згодом', inactive:'Рулетка зараз не крутиться', blocked:'Участь обмежено', network:'Немає зв\'язку, спробуй ще раз', server:'Сервер задумався, спробуй ще раз', auth:'Відкрий рулетку заново з Telegram'};
 $('spinBtn').onclick = async ()=>{
   if (spinning || !state || state.spins_left<=0) return;
-  spinning = true; render();
+  spinning = true; render(); ac();
   try{ TGV('6.2') && tgApp.enableClosingConfirmation(); }catch(e){}
   haptic('impact','medium');
   const r = await api('/api/spin');
@@ -302,7 +326,9 @@ $('spinBtn').onclick = async ()=>{
   const turns = REDUCED ? 2 : 6 + Math.floor(Math.random()*2);
   rot = rot - (rot % (2*Math.PI)) + turns*2*Math.PI + (2*Math.PI - target) + jitter;
   cv.style.transform = 'rotate('+rot+'rad)';
+  watchSpin();
   setTimeout(()=>{
+    stopWatch();
     try{ TGV('6.2') && tgApp.disableClosingConfirmation(); }catch(e){}
     state = r.state; spinning=false; render();
     const jack = r.prize.key==='xros';
@@ -313,7 +339,7 @@ $('spinBtn').onclick = async ()=>{
     $('mbox').classList.toggle('jack', jack || r.prize.key==='pod');
     $('mAgain').textContent = state.spins_left>0 ? ('🎰 КРУТИТИ ЩЕ · '+state.spins_left) : '👥 ЗАПРОСИТИ ДРУГА · +1 СПІН';
     $('modal').classList.add('on');
-    haptic('notify','success');
+    haptic('notify','success'); jingle(jack || r.prize.key==='pod');
     confetti(jack ? 300 : 120);
     backBtn(true);
   }, REDUCED ? 2300 : 5300);
