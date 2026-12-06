@@ -57,6 +57,12 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
 .pl::-webkit-scrollbar{display:none}
 .pl.grid{flex-wrap:wrap;overflow:visible}.pl.grid .pc{flex:0 0 calc((100% - 16px)/3)}
 .tray .all{display:none;border:0;background:#f1f1f4;color:#111;font:900 12px Montserrat,sans-serif;border-radius:999px;padding:7px 11px;cursor:pointer;white-space:nowrap}
+.rule1{margin:10px 12px 0;background:#fff1f2;border:1.5px solid #fecdd3;color:#9f1239;border-radius:12px;padding:8px 10px;font-size:11.5px;font-weight:700;line-height:1.35}.rule1 b{color:#e4162b;font-weight:900}
+.pick{position:fixed;inset:0;background:rgba(5,9,20,.82);display:none;align-items:flex-end;justify-content:center;z-index:70}.pick.on{display:flex}
+.pick .pb{background:#fff;color:#111;border-radius:22px 22px 0 0;padding:20px 18px 26px;width:100%;max-width:460px;text-align:center;animation:up .3s ease}
+@keyframes up{from{transform:translateY(100%)}}
+.pick .pe{font-size:46px}.pick h3{font-size:18px;font-weight:900;margin:4px 0 8px}.pick p{font-size:13px;font-weight:700;color:#555;line-height:1.4;margin:0 0 14px}.pick p b{color:#e4162b}
+.pick .btn{margin-top:8px}.pick .pk2{display:block;width:100%;background:#f3f4f8;border:0;border-radius:14px;padding:13px;font:900 14px Montserrat,sans-serif;color:#111;margin-top:8px;cursor:pointer}
 .swipe{display:none;text-align:center;font-size:11px;font-weight:800;color:#9ca3af;margin-top:6px;animation:swp 1.6s ease-in-out infinite}
 @keyframes swp{50%{transform:translateX(6px)}}
 html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
@@ -175,7 +181,7 @@ body{touch-action:pan-y}
   </div>
   <button class="btn" id="spinBtn" disabled>КРУТИТИ</button>
   <div class="spins" id="spins">Завантаження…</div>
-  <div class="tray" id="tray"><div class="th"><div class="bag">🎁<b id="trayN">0</b></div><div class="t"><b>Твої виграші</b><br>До одного замовлення — один приз на вибір</div><button class="all" id="prAll">Усі ▾</button></div><div class="pl" id="prizes"></div><div class="swipe" id="prSwipe">гортай вбік, там ще призи →</div></div>
+  <div class="tray" id="tray"><div class="th"><div class="bag">🎁<b id="trayN">0</b></div><div class="t"><b>Твої виграші</b><br>Обери один і тисни «Замовити» під ним</div><button class="all" id="prAll">Усі ▾</button></div><div class="rule1">☝️ <b>Одне замовлення = ОДИН приз.</b> Інші не згорають: використаєш їх у наступних замовленнях до 10 грудня</div><div class="pl" id="prizes"></div><div class="swipe" id="prSwipe">гортай вбік, там ще призи →</div></div>
   <div class="state" id="stateBox"></div>
   <button class="btn gold" id="shareBtn">👥 ЗАПРОСИТИ ДРУГА · +1 СПІН</button>
 
@@ -198,6 +204,7 @@ body{touch-action:pan-y}
   <button class="btn ghost" id="ageNo">Мені немає 18</button>
 </div></div>
 
+<div class="pick" id="pick"><div class="pb"><div class="pe" id="pkE">🎁</div><h3 id="pkT">Замовити з цим призом?</h3><p id="pkP"></p><button class="btn" id="pkOk">✅ Так, замовити з цим призом</button><button class="pk2" id="pkNo">Обрати інший</button></div></div>
 <div class="modal" id="modal"><div class="mbox" id="mbox">
   <div class="big" id="mEmoji">🎁</div>
   <h2 id="mTitle">Ти виграв!</h2>
@@ -563,7 +570,18 @@ function draft(){
 function shortTitle(p){ const a = (state.prizes_all||[]).find(x=>x.key===p.key); return a ? a.short : p.title; }
 function order(){ const live = livePrizes(); if (live.length===1) return orderWith(live[0]); $('tray').scrollIntoView({behavior:'smooth', block:'center'}); }
 function orderWith(p){
-  if (Date.now() - (orderWith.t||0) < 4000) return; orderWith.t = Date.now(); // від подвійних натискань
+  // спершу пояснюємо: до замовлення йде лише цей один приз, інші лишаються
+  const others = livePrizes().filter(x=>x.code!==p.code).length;
+  $('pkE').textContent = p.emoji || '🎁';
+  $('pkT').textContent = shortTitle(p);
+  $('pkP').innerHTML = 'До цього замовлення піде <b>лише цей один приз</b>.' + (others ? ' Решта твоїх призів ('+others+') не згорають: використаєш їх у наступних замовленнях до '+(state.code_end_human||'10 грудня')+'.' : '');
+  $('pkOk').onclick = ()=>{ $('pick').classList.remove('on'); sendOrder(p); };
+  $('pick').classList.add('on'); haptic('impact','light');
+}
+$('pkNo').onclick = ()=> $('pick').classList.remove('on');
+$('pick').addEventListener('click', e=>{ if (e.target===$('pick')) $('pick').classList.remove('on'); });
+function sendOrder(p){
+  if (Date.now() - (sendOrder.t||0) < 4000) return; sendOrder.t = Date.now(); // від подвійних натискань
   haptic('impact','light');
   api('/api/order', {code: p.code});
   const t = 'Привіт! Хочу зробити замовлення 🎅\nМій приз із рулетки: '+p.code+' — '+shortTitle(p);
