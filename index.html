@@ -8,125 +8,75 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--navy:#0d0d0f;--red:#e4162b;--red2:#ff3b4e;--gold:#ffffff;--white:#fff;--grey:#a3a3a8;--card:#ffffff;--dark:#111;--yel:#ffd34d}
+:root{--navy:#0d0d0f;--red:#e4162b;--red2:#ff3b4e;--white:#fff;--grey:#a3a3a8;--card:#ffffff;--dark:#111}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{font-family:Montserrat,system-ui,sans-serif;background:radial-gradient(900px 520px at 50% -150px,#3a0d14,var(--navy) 62%);color:var(--white);min-height:100vh;overflow-x:hidden;padding-bottom:max(24px,env(safe-area-inset-bottom))}
-body.shake{animation:shake .6s cubic-bezier(.36,.07,.19,.97) both}
-@keyframes shake{10%,90%{transform:translate(-2px,0)}20%,80%{transform:translate(4px,0)}30%,50%,70%{transform:translate(-8px,2px)}40%,60%{transform:translate(8px,-2px)}}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
 .wrap{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:18px 16px 24px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .brand{font-weight:900;font-size:13px;letter-spacing:.5px;background:#fff;color:#111;border-radius:999px;padding:6px 12px;white-space:nowrap}.brand b{color:var(--red)}
-.tools{display:flex;gap:6px;align-items:center}
 .date{background:#fff;color:#111;border-radius:12px;padding:6px 10px;font-weight:800;font-size:12px;white-space:nowrap}
-.ico{width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.hellorow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
-.hello{color:var(--grey);font-size:13px;font-weight:700;min-height:16px}
-.hello b{color:#fff}
-h1{font-weight:900;font-size:30px;line-height:1.05;margin:4px 0 2px;color:#fff}
+h1{font-weight:900;font-size:30px;line-height:1.05;margin:10px 0 2px;color:#fff}
 h1 span{color:var(--red2);display:block;font-size:20px;margin-top:4px}
 .sub{color:var(--grey);font-size:13px;font-weight:600;margin-bottom:10px}
-/* таймер і лічильник */
 .meta{display:flex;gap:8px;margin:4px 0 6px}
 .chip{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:8px 10px;font-size:11px;font-weight:700;color:var(--grey);line-height:1.25}
-.chip b{display:block;color:#fff;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.chip b{display:block;color:#fff;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums}
 .chip.hot{border-color:var(--red);background:rgba(228,22,43,.18)}.chip.hot b{color:var(--red2)}
-.lastday{display:none;background:var(--red);color:#fff;border-radius:12px;padding:8px 12px;font-weight:900;font-size:13px;text-align:center;margin:6px 0;animation:pulse 1.6s ease-in-out infinite}
+.lastday{display:none;background:var(--red);color:#fff;border-radius:12px;padding:8px 12px;font-weight:900;font-size:13px;text-align:center;margin:6px 0 0}
 .lastday.on{display:block}
-@keyframes pulse{50%{transform:scale(1.02);box-shadow:0 0 22px rgba(228,22,43,.6)}}
-/* стрічка виграшів */
-.ticker{position:relative;overflow:hidden;height:30px;border-radius:10px;background:rgba(255,255,255,.05);margin:6px 0 2px;display:none;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.ticker.on{display:block}
-.ticker .line{position:absolute;white-space:nowrap;top:0;left:0;line-height:30px;font-size:12px;font-weight:700;color:#ddd;animation:run linear infinite}
-.ticker .line span{margin-right:26px}.ticker .line b{color:#fff}
-@keyframes run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-/* колесо */
-.wheelbox{position:relative;width:min(88vw,340px);height:min(88vw,340px);margin:20px auto 6px;touch-action:pan-x}
-.pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);transform-origin:50% 0;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid var(--gold);z-index:3;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));transition:transform .08s}
-.pointer.flick{transform:translateX(-50%) rotate(-18deg)}
+.wheelbox{position:relative;width:min(88vw,340px);height:min(88vw,340px);margin:16px auto 6px}
+.pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid #fff;z-index:3;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
 .rim{position:absolute;inset:-8px;border-radius:50%;background:conic-gradient(#fff,#e4162b,#fff,#e4162b,#fff);box-shadow:0 0 0 6px var(--navy),0 18px 50px rgba(0,0,0,.6);z-index:1}
-.rim i{position:absolute;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff,0 0 4px #ffd;top:50%;left:50%;margin:-4.5px;transition:opacity .15s}
-.rim i.off{opacity:.25;box-shadow:none}
-canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50%;transition:transform 5.2s cubic-bezier(.12,.82,.1,1);display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.wheelbox.fast canvas#wheel{filter:blur(.6px)}
-.hub{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:var(--red);z-index:3;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 0 0 5px #fff,0 6px 16px rgba(0,0,0,.5);cursor:pointer;-webkit-user-select:none;user-select:none}
-.hub.hoho{animation:hoho .7s ease}
-@keyframes hoho{25%{transform:rotate(-20deg) scale(1.15)}50%{transform:rotate(18deg) scale(1.2)}75%{transform:rotate(-8deg)}}
-.hint{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);z-index:5;background:#fff;color:#111;font-size:12px;font-weight:800;padding:8px 12px;border-radius:12px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.4);display:none;animation:bob 1.2s ease-in-out infinite}
-.hint::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
-.hint.on{display:block}
-@keyframes bob{50%{transform:translateX(-50%) translateY(-4px)}}
-.flash{position:fixed;inset:0;z-index:45;pointer-events:none;background:radial-gradient(circle,rgba(255,211,77,.85),rgba(228,22,43,.4) 60%,transparent);opacity:0}
-.flash.on{animation:flash 1.4s ease-out}
-@keyframes flash{0%{opacity:0}10%{opacity:1}100%{opacity:0}}
+.rim i{position:absolute;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff,0 0 4px #ffd;top:50%;left:50%;margin:-4.5px}
+canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50%;transition:transform 5.2s cubic-bezier(.12,.82,.1,1);display:block;-webkit-user-select:none;user-select:none}
+.hub{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:var(--red);z-index:3;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 0 0 5px #fff,0 6px 16px rgba(0,0,0,.5)}
 .btn{display:block;width:100%;border:0;border-radius:18px;padding:17px;font:900 18px Montserrat,sans-serif;color:#fff;background:linear-gradient(180deg,var(--red2),var(--red));box-shadow:0 8px 24px rgba(228,22,43,.45);margin-top:16px;cursor:pointer;letter-spacing:.3px;transition:transform .1s}
 .btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.45;box-shadow:none}
-#spinBtn.ready{animation:ready 2s ease-in-out infinite}
-@keyframes ready{50%{box-shadow:0 8px 34px rgba(255,59,78,.85)}}
 .btn.gold{background:#fff;color:#111;box-shadow:0 8px 24px rgba(255,255,255,.15)}
 .btn.ghost{background:#111;color:#fff;border:2px solid var(--red);box-shadow:none;font-size:15px;padding:14px}
 .spins{text-align:center;color:var(--grey);font-size:13px;font-weight:700;margin-top:10px}
 .spins b{color:#fff;font-size:15px}
-.pips{display:flex;justify-content:center;gap:6px;margin-top:8px}
-.pips i{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 8px rgba(228,22,43,.8)}
-.pips i.u{background:rgba(255,255,255,.15);box-shadow:none}
-.friends{display:flex;justify-content:center;gap:8px;margin-top:10px;align-items:center}
-.friends i{width:30px;height:30px;border-radius:50%;border:2px dashed rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px}
-.friends i.ok{border:2px solid #fff;background:#fff}
-.friends span{font-size:12px;font-weight:700;color:var(--grey)}
-.linkbtn{display:block;margin:8px auto 0;background:none;border:0;color:var(--grey);font:700 12px Montserrat,sans-serif;text-decoration:underline;cursor:pointer}
-.card{background:var(--card);color:var(--dark);border-radius:22px;padding:16px;margin-top:18px;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
-.card.in{opacity:1;transform:none}
-.card h3{font-size:16px;font-weight:900;margin-bottom:8px;display:flex;align-items:center;gap:8px}
-.card h3 .n{background:var(--red);color:#fff;border-radius:999px;font-size:11px;padding:2px 8px}
-.prize{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eef0f4;cursor:pointer}
+.state{display:none;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px;margin-top:14px;text-align:center;font-weight:700;font-size:14px;line-height:1.4}
+.state.on{display:block}
+.state .btn{margin-top:10px;padding:12px;font-size:14px}
+.card{background:var(--card);color:var(--dark);border-radius:22px;padding:16px;margin-top:18px}
+.card h3{font-size:16px;font-weight:900;margin-bottom:8px}
+.prize{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eef0f4}
 .prize:first-of-type{border-top:0}
 .prize .e{font-size:26px;width:36px;text-align:center}
 .prize .t{flex:1;font-weight:700;font-size:13px;line-height:1.25}
 .prize .t small{display:block;color:var(--red);font-size:11px;font-weight:900;margin-top:2px}
 .prize .c{font-weight:900;font-size:13px;background:#f3f4f8;border-radius:10px;padding:6px 8px;letter-spacing:.5px;white-space:nowrap;cursor:pointer}
 .prize .c:active{background:#e4162b;color:#fff}
-.prize.best{background:linear-gradient(90deg,#fff4f5,#fff);margin:0 -16px;padding:10px 16px}
-.prize.used{opacity:.45;cursor:default}.prize.used .c{text-decoration:line-through}
+.prize.used{opacity:.45}.prize.used .c{text-decoration:line-through}
 .muted{color:#6b7280;font-size:12px;font-weight:600;line-height:1.4}
 .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:8px}
-.legend div{font-size:12px;font-weight:700;color:#2a2f3a;padding:6px 8px;border-radius:10px;background:#f6f6f8;cursor:pointer}
-.legend div:active{background:#ffe3e6}
-.legend div.top{color:var(--red);grid-column:1/-1;text-align:center;background:#fff0f1}
-.how{margin-top:4px}
-.how summary{font-weight:900;font-size:16px;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
-.how summary::-webkit-details-marker{display:none}
-.how summary::after{content:"＋";color:var(--red)}.how[open] summary::after{content:"－"}
-.how ol{margin:10px 0 0 18px;font-size:13px;font-weight:600;line-height:1.5;color:#2a2f3a}
+.legend div{font-size:12px;font-weight:700;color:#2a2f3a}
+.legend div.top{color:var(--red)}
 .stripes{height:14px;margin-top:18px;border-radius:4px;background:repeating-linear-gradient(135deg,var(--red) 0 18px,#fff 18px 36px)}
-.links{display:flex;gap:8px;margin-top:14px}
-.links a,.links button{flex:1;text-align:center;text-decoration:none;color:#fff;background:rgba(255,255,255,.08);border:0;border-radius:14px;padding:11px 6px;font:800 12px Montserrat,sans-serif;cursor:pointer}
 .foot{color:var(--grey);font-size:11px;font-weight:600;line-height:1.5;margin-top:16px;text-align:center}
-.banner{position:fixed;left:0;right:0;top:0;z-index:95;background:#111;color:#fff;text-align:center;font-weight:800;font-size:13px;padding:10px;border-bottom:2px solid var(--red);display:none;animation:drop .3s ease}
-.banner.on{display:block}
-@keyframes drop{from{transform:translateY(-100%)}}
-.state{display:none;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px;margin-top:14px;text-align:center;font-weight:700;font-size:14px;line-height:1.4}
-.state.on{display:block}
-.state .btn{margin-top:10px;padding:12px;font-size:14px}
 /* модалка виграшу */
 .modal{position:fixed;inset:0;background:rgba(5,9,20,.82);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
 .modal.on{display:flex}
 .mbox{background:#fff;color:var(--dark);border-radius:26px;padding:24px 20px;width:100%;max-width:380px;text-align:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
-.mbox.jack{background:linear-gradient(160deg,#fff,#fff6d6);box-shadow:0 0 0 4px var(--yel),0 0 60px rgba(255,211,77,.6)}
+.mbox.jack{background:linear-gradient(160deg,#fff,#fff6d6);box-shadow:0 0 0 4px #ffd34d,0 0 60px rgba(255,211,77,.6)}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
-.mbox .big{font-size:64px;line-height:1;margin-bottom:6px;animation:spinIn .7s cubic-bezier(.2,1.4,.4,1)}
-@keyframes spinIn{from{transform:rotate(-200deg) scale(0)}to{transform:none}}
+.mbox .big{font-size:64px;line-height:1;margin-bottom:6px}
 .mbox h2{font-size:22px;font-weight:900;margin:4px 0 6px}
 .mbox p{font-weight:700;font-size:15px;line-height:1.3}
-.code{margin:14px auto 6px;background:#111;color:#fff;font-weight:900;font-size:26px;letter-spacing:2px;border-radius:14px;padding:12px;cursor:pointer}
+.coderow{display:flex;gap:8px;margin:14px 0 6px;align-items:stretch}
+.code{flex:1;background:#111;color:#fff;font-weight:900;font-size:26px;letter-spacing:2px;border-radius:14px;padding:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.copy{flex:0 0 72px;border:2px solid #111;background:#fff;color:#111;border-radius:14px;font:900 11px Montserrat,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.copy:active{background:#111;color:#fff}
+.copy span{font-size:10px}
+.mbox .btn{margin-top:10px;padding:15px;font-size:16px}
+.mbox .btn.ghost{color:#111;background:#f3f4f8;border:2px solid #e5e7eb}
+.linkbtn{display:block;margin:10px auto 0;background:none;border:0;color:#6b7280;font:700 13px Montserrat,sans-serif;text-decoration:underline;cursor:pointer}
 .mbox .muted{margin-top:6px}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
-.row{display:flex;gap:10px;margin-top:14px}.row .btn{margin-top:0;flex:1;padding:14px 8px;font-size:15px}
-.mbox .btn.ghost{color:#111;background:#f3f4f8;border:2px solid #e5e7eb}
-.mbox .btn.small{margin-top:10px;padding:13px;font-size:15px}
-.mbox .linkbtn{color:#6b7280}
 .age{position:fixed;inset:0;background:rgba(8,8,10,.96);display:none;align-items:center;justify-content:center;z-index:80;padding:20px}
 .age.on{display:flex}
 .abox{background:#fff;color:#111;border-radius:26px;padding:26px 20px 18px;width:100%;max-width:380px;text-align:center}
@@ -139,73 +89,42 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
 .abox .btn.ghost{background:transparent;color:#888;border:0;font-size:13px;padding:8px;margin-top:6px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#111;color:#fff;border:2px solid var(--red);border-radius:14px;padding:10px 16px;font-weight:800;font-size:14px;opacity:0;transition:.25s;z-index:90;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.demo{position:fixed;right:8px;bottom:8px;z-index:99;background:var(--yel);color:#111;font-weight:900;font-size:10px;padding:4px 8px;border-radius:8px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}canvas#wheel{transition-duration:2.2s}}
 </style></head>
 <body>
-<div class="banner" id="offline">📡 Немає інтернету. Спіни збережуться, щойно зв'язок повернеться</div>
 <canvas id="snow"></canvas>
-<div class="flash" id="flash"></div>
 <div class="wrap">
-  <div class="top">
-    <div class="brand">ELFBARSTORE <b>× МИКОЛАЙ</b></div>
-    <div class="date">6 · 7 · 8 ГРУДНЯ</div>
-  </div>
-  <div class="hellorow"><div class="hello" id="hello"></div><button class="ico" id="soundBtn" aria-label="Звук">🔊</button></div>
+  <div class="top"><div class="brand">ELFBARSTORE <b>× МИКОЛАЙ</b></div><div class="date">6 · 7 · 8 ГРУДНЯ</div></div>
   <h1>СВЯТКОВА РУЛЕТКА<span>подарунок у кожне замовлення</span></h1>
   <div class="sub">Крути, виграй приз і назви код менеджеру при замовленні</div>
-  <div class="lastday" id="lastday">🔥 ОСТАННІЙ ДЕНЬ МИКОЛАЯ</div>
   <div class="meta">
-    <div class="chip" id="timerChip">До кінця акції<b id="timer">—</b></div>
-    <div class="chip" id="givenChip" style="display:none">Уже розіграно<b id="given">—</b></div>
+    <div class="chip" id="timerChip">Крутити можна ще<b id="timer">—</b></div>
+    <div class="chip">Коди діють до<b id="codeEnd">8 грудня</b></div>
   </div>
-  <div class="ticker" id="ticker"><div class="line" id="tickerLine"></div></div>
+  <div class="lastday" id="lastday">🔥 ОСТАННІЙ ДЕНЬ РУЛЕТКИ</div>
 
-  <div class="wheelbox" id="wheelbox">
-    <div class="pointer" id="pointer"></div>
+  <div class="wheelbox">
+    <div class="pointer"></div>
     <div class="rim" id="rim"></div>
     <canvas id="wheel" width="800" height="800" aria-hidden="true"></canvas>
-    <div class="hub" id="hub" role="button" aria-label="Миколай">🎅</div>
-    <div class="hint" id="hint">Тисни «Крутити» або змахни колесо 👆</div>
+    <div class="hub">🎅</div>
   </div>
   <button class="btn" id="spinBtn" disabled>КРУТИТИ</button>
-  <div class="pips" id="pips"></div>
   <div class="spins" id="spins">Завантаження…</div>
   <div class="state" id="stateBox"></div>
   <button class="btn gold" id="shareBtn">👥 ЗАПРОСИТИ ДРУГА · +1 СПІН</button>
-  <div class="friends" id="friends"></div>
-  <button class="linkbtn" id="copyRef">скопіювати моє посилання</button>
 
   <div class="card" id="prizesCard" style="display:none">
-    <h3>🎁 Твої виграші <span class="n" id="liveN"></span></h3>
+    <h3>🎁 Твої виграші</h3>
     <div id="prizes"></div>
-    <div class="muted" style="margin-top:8px">До одного замовлення можна додати один приз, обирай найкращий ⭐. Торкнись коду, щоб скопіювати, або рядка, щоб одразу замовити з цим призом.</div>
+    <div class="muted" style="margin-top:8px">До одного замовлення йде один приз на твій вибір. Тисни «Замовити з призом»: усі коди підставляться в повідомлення менеджеру, а який приз брати, вирішиш із ним. Торкнись коду, щоб скопіювати.</div>
     <button class="btn ghost" id="orderBtn" style="margin-top:12px">📩 ЗАМОВИТИ З ПРИЗОМ</button>
   </div>
 
   <div class="card">
     <h3>Що на рулетці</h3>
     <div class="legend" id="legend"></div>
-    <div class="muted" style="margin-top:10px">Торкнись призу, щоб побачити його на колесі. Приз дійсний із замовленням від 300 ₴ з 6 по 8 грудня. Один приз на одне замовлення. Опт і дроп участі не беруть.</div>
-  </div>
-
-  <div class="card">
-    <details class="how">
-      <summary>Як це працює</summary>
-      <ol>
-        <li>Крути колесо: у тебе 3 спіни, і кожен дає подарунок</li>
-        <li>Запроси друга: коли він крутне, тобі +1 спін (до 3 друзів)</li>
-        <li>Тисни «Замовити з призом»: код сам підставиться в повідомлення менеджеру</li>
-        <li>Замовлення від 300 ₴ до кінця 8 грудня, один приз на замовлення</li>
-      </ol>
-    </details>
-  </div>
-
-  <div class="links">
-    <a id="chanLink" href="#" target="_blank" rel="noopener">📢 Канал</a>
-    <a id="revLink" href="#" target="_blank" rel="noopener">🤝 Відгуки</a>
-    <button id="homeBtn" style="display:none">📲 На екран</button>
+    <div class="muted" style="margin-top:10px" id="rulesNote">Приз дійсний із замовленням від 300 ₴. Один приз на одне замовлення. Подарунок-товар додається до будь-якого замовлення, а знижка −10 % рахується на товари за звичайною ціною (не на сети Outlet). Опт і дроп участі не беруть.</div>
   </div>
   <div class="stripes"></div>
   <div class="foot">Elfbarstore · 18+ · подарунки з наявності, смак і колір узгоджуються з менеджером</div>
@@ -220,48 +139,43 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
   <button class="btn ghost" id="ageNo">Мені немає 18</button>
 </div></div>
 
-<div class="modal" id="modal"><div class="mbox" id="mbox" role="dialog" aria-live="assertive">
+<div class="modal" id="modal"><div class="mbox" id="mbox">
   <div class="big" id="mEmoji">🎁</div>
   <h2 id="mTitle">Ти виграв!</h2>
   <p id="mText"></p>
-  <div class="code" id="mCode" title="Скопіювати"></div>
-  <div class="muted">Код збережено в списку виграшів</div>
-  <div class="row"><button class="btn ghost" id="mCopy">📋 СКОПІЮВАТИ КОД</button><button class="btn" id="mOk">СУПЕР</button></div>
-  <button class="btn small" id="mOrder">📩 Замовити з цим призом</button>
-  <button class="linkbtn" id="mBrag">📣 Похвалитися другу</button>
+  <div class="coderow"><div class="code" id="mCode" title="Скопіювати"></div><button class="copy" id="mCopy">📋<span>копіювати</span></button></div>
+  <div class="muted">Код збережено нижче, у списку виграшів</div>
+  <button class="btn" id="mAgain">🎰 КРУТИТИ ЩЕ</button>
+  <button class="btn ghost" id="mOrder">📩 ЗАМОВИТИ З ПРИЗОМ</button>
+  <button class="linkbtn" id="mOk">закрити</button>
 </div></div>
 <canvas class="confetti" id="confetti"></canvas>
-<div class="toast" id="toast" role="status">Скопійовано</div>
-<div class="sr" id="sr" aria-live="polite"></div>
+<div class="toast" id="toast">Скопійовано</div>
 
 <script>
 const tgApp = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData !== undefined ? Telegram.WebApp : null;
 const TGV = v => !!(tgApp && tgApp.initData && tgApp.isVersionAtLeast && tgApp.isVersionAtLeast(v));
-if (tgApp) { tgApp.ready(); tgApp.expand(); try{ if(TGV('6.1')){tgApp.setHeaderColor('#0d0d0f');tgApp.setBackgroundColor('#0d0d0f');} if(TGV('7.10')) tgApp.setBottomBarColor('#0d0d0f'); }catch(e){} }
+if (tgApp) { tgApp.ready(); tgApp.expand(); try{ if(TGV('6.1')){tgApp.setHeaderColor('#0d0d0f');tgApp.setBackgroundColor('#0d0d0f');} }catch(e){} }
 const API = 'https://gxsklslbwbgqsavswgob.supabase.co/functions/v1/mykolai';
-const DEMO = new URLSearchParams(location.search).has('demo');
 const initData = tgApp ? tgApp.initData : '';
 const refParam = new URLSearchParams(location.search).get('ref') || (tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.start_param) || '';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
-const haptic = (kind, v) => { try{ const h=TGV('6.1')&&tgApp.HapticFeedback; if(!h) { if(navigator.vibrate && kind!=='select') navigator.vibrate(kind==='notify'?[30,40,60]:15); return; } if(kind==='select') h.selectionChanged(); else if(kind==='notify') h.notificationOccurred(v||'success'); else h.impactOccurred(v||'light'); }catch(e){} };
-const store = { get:(k,d)=>{ try{ const v=localStorage.getItem('myk_'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }, set:(k,v)=>{ try{localStorage.setItem('myk_'+k,JSON.stringify(v));}catch(e){} } };
+const haptic = (kind, v) => { try{ const h=TGV('6.1')&&tgApp.HapticFeedback; if(!h) return; if(kind==='notify') h.notificationOccurred(v||'success'); else h.impactOccurred(v||'light'); }catch(e){} };
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function openLink(u){ if (tgApp && tgApp.openTelegramLink && /^https:\/\/t\.me\//.test(u)) tgApp.openTelegramLink(u); else window.open(u,'_blank'); }
 
 const SECT = [
   {key:'shot',  label:'ICE / SOUR SHOT', emoji:'🧊', bg:'#e4162b', fg:'#fff'},
-  {key:'booster',label:'НІКОБУСТЕР',    emoji:'💧', bg:'#fff', fg:'#111'},
-  {key:'p1',    label:'P1 10 МЛ',        emoji:'🍉', bg:'#111', fg:'#fff'},
-  {key:'xros',  label:'XROS MINI',       emoji:'👑', bg:'#fff', fg:'#e4162b'},
-  {key:'elix',  label:'ELIX 10 МЛ',      emoji:'🍏', bg:'#e4162b', fg:'#fff'},
-  {key:'ch10',  label:'CHASER 10 МЛ',    emoji:'🍒', bg:'#fff', fg:'#111'},
+  {key:'p1',    label:'P1 10 МЛ',        emoji:'🍉', bg:'#fff', fg:'#111'},
   {key:'disc10',label:'−10 %',           emoji:'🔥', bg:'#111', fg:'#fff'},
-  {key:'ch30',  label:'CHASER 30 МЛ',    emoji:'🎁', bg:'#e4162b', fg:'#fff'},
+  {key:'xros',  label:'XROS MINI',       emoji:'👑', bg:'#fff', fg:'#e4162b'},
+  {key:'ch10',  label:'CHASER 10 МЛ',    emoji:'🍒', bg:'#e4162b', fg:'#fff'},
+  {key:'disc15',label:'−15 %',           emoji:'💥', bg:'#111', fg:'#fff'},
+  {key:'ch30',  label:'CHASER 30 МЛ',    emoji:'🎁', bg:'#fff', fg:'#111'},
 ];
 const N = SECT.length, SEG = 2*Math.PI/N;
 const cv = $('wheel'), cx = cv.getContext('2d');
-let glowKey = null, glowT = 0;
 function drawWheel(){
   const R = 400, c = 400;
   cx.clearRect(0,0,800,800);
@@ -269,12 +183,11 @@ function drawWheel(){
     const a0 = -Math.PI/2 + i*SEG - SEG/2, a1 = a0 + SEG;
     cx.beginPath(); cx.moveTo(c,c); cx.arc(c,c,R,a0,a1); cx.closePath();
     cx.fillStyle = s.bg; cx.fill();
-    if (glowKey && glowKey!==s.key){ cx.fillStyle='rgba(0,0,0,.55)'; cx.fill(); }
     cx.strokeStyle = '#fff'; cx.lineWidth = 5; cx.stroke();
     cx.save(); cx.translate(c,c); cx.rotate(a0 + SEG/2);
     cx.textAlign = 'right'; cx.fillStyle = s.fg || '#fff';
     let fs = 30; cx.font = '900 '+fs+'px Montserrat, sans-serif';
-    while (cx.measureText(s.label).width > R-70-100 && fs > 18){ fs--; cx.font = '900 '+fs+'px Montserrat, sans-serif'; }
+    while (cx.measureText(s.label).width > R-170 && fs > 18){ fs--; cx.font = '900 '+fs+'px Montserrat, sans-serif'; }
     cx.fillText(s.label, R-70, fs/3);
     cx.font = '46px sans-serif'; cx.fillText(s.emoji, R-18, 16);
     cx.restore();
@@ -282,116 +195,54 @@ function drawWheel(){
 }
 drawWheel();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawWheel);
+// лампочки на ободі
+const rim = $('rim');
+for (let i=0;i<24;i++){ const b=document.createElement('i'); const a=i/24*2*Math.PI; const r=rim.clientWidth/2-5; b.style.transform='translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r+'px)'; rim.appendChild(b); }
 
-// лампочки на ободі: біжать по колу, під час спіну — швидше
-const rim = $('rim'), lamps = [];
-for (let i=0;i<24;i++){ const b=document.createElement('i'); const a=i/24*2*Math.PI; const r=rim.clientWidth/2-5; b.style.transform='translate('+Math.cos(a)*r+'px,'+Math.sin(a)*r+'px)'; rim.appendChild(b); lamps.push(b); }
-let lampStep = 0, lampTimer = null;
-function lampSpeed(ms){ clearInterval(lampTimer); if (REDUCED) return; lampTimer = setInterval(()=>{ lampStep++; lamps.forEach((l,i)=> l.classList.toggle('off', (i+lampStep)%3===0)); }, ms); }
-lampSpeed(420);
-
-// звук: тихі клацання на кожному секторі, мелодія виграшу
-let soundOn = store.get('sound', true), actx = null;
-function ac(){ if (!actx) { try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if (actx && actx.state==='suspended') actx.resume(); return actx; }
-function tone(freq, dur, type, vol, when){ if(!soundOn) return; const a=ac(); if(!a) return; const t=a.currentTime+(when||0); const o=a.createOscillator(), g=a.createGain(); o.type=type||'triangle'; o.frequency.value=freq; g.gain.setValueAtTime(vol||.15,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.02); }
-const tick = ()=> tone(1600, .03, 'square', .05);
-function jingle(jack){ const notes = jack ? [523,659,784,1047,784,1047,1319] : [659,784,988,1319]; notes.forEach((f,i)=> tone(f, .22, 'triangle', .14, i*.11)); if (jack) [262,330,392].forEach(f=>tone(f,1.2,'sine',.08,.0)); }
-function paintSound(){ $('soundBtn').textContent = soundOn ? '🔊' : '🔇'; }
-paintSound();
-$('soundBtn').onclick = ()=>{ soundOn=!soundOn; store.set('sound',soundOn); paintSound(); if(soundOn){ ac(); tone(880,.12,'triangle',.1); } toast(soundOn?'Звук увімкнено':'Звук вимкнено'); };
-
-// стежимо за кутом колеса під час спіну: клацання, вібрація, стрілка
-let watchRaf = 0, lastSector = null, lastAng = 0, lastT = 0;
-function wheelAngle(){ const m = getComputedStyle(cv).transform; if (!m || m==='none') return 0; const v = m.match(/matrix\(([^)]+)\)/); if(!v) return 0; const [a,b] = v[1].split(',').map(Number); return Math.atan2(b,a); }
-function watchSpin(){
-  const ang = wheelAngle(), now = performance.now();
-  const sector = Math.floor(((ang + SEG/2) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI) / SEG);
-  if (lastSector!==null && sector!==lastSector){
-    tick(); haptic('select');
-    const p=$('pointer'); p.classList.add('flick'); setTimeout(()=>p.classList.remove('flick'),70);
-  }
-  let d = Math.abs(ang-lastAng); if (d>Math.PI) d = 2*Math.PI-d;
-  $('wheelbox').classList.toggle('fast', d/(now-lastT||16)*1000 > 6);
-  lastSector = sector; lastAng = ang; lastT = now;
-  watchRaf = requestAnimationFrame(watchSpin);
-}
-function stopWatch(){ cancelAnimationFrame(watchRaf); lastSector=null; $('wheelbox').classList.remove('fast'); }
-
-// ---------- API (або демо-режим) ----------
-let state = null, rot = 0, spinning = false, feedCache = null;
-const demo = DEMO ? (()=>{ const W={shot:140,booster:160,p1:160,elix:140,ch10:160,ch30:120,disc10:117,xros:30}; const T={shot:'Ice Shot або Sour Shot',booster:'Нікобустер Chaser 3 мл',p1:'Flavorlab P1 10 мл (смак на вибір)',elix:'Elix 10 мл (смак на вибір)',ch10:'Chaser 10 мл (смак на вибір)',ch30:'Chaser 30 мл: Beat / My Mint / Squid Game / Special Berry / HoHoHo',disc10:'−10 % на все замовлення',xros:'Под Vaporesso Xros Mini (колір на вибір)'}; const RANKS={shot:1,booster:2,elix:3,p1:4,ch10:5,disc10:6,ch30:7,xros:8};
-  const st = store.get('demo', null) || {spins_left:3,spins_total:3,friends:0,prizes:[],age_ok:false};
-  const S = ()=>Object.assign({}, st, {bot:'elfbarstore_mykolai_bot',manager:'elfbarstore_manager',ref_link:'https://t.me/elfbarstore_mykolai_bot?start=ref1',active:true,status:'live',ends_at:'2026-12-08T23:59:59+02:00',first_name:'Назар',channel:'https://t.me/+oYBmj-rueuU3MjJi',reviews:'https://t.me/ELFreviews',prizes_all:SECT.map(s=>({key:s.key,short:s.label,emoji:s.emoji,rank:RANKS[s.key]}))});
-  const save = ()=>store.set('demo', st);
-  return async (path, body)=>{ await new Promise(r=>setTimeout(r,250));
-    if (path==='/api/feed') return {feed:[{name:'Олена',emoji:'🎁',short:'Chaser 30 мл'},{name:'Макс',emoji:'🍒',short:'Chaser 10 мл'},{name:'Іра',emoji:'🔥',short:'−10 %'},{name:'Денис',emoji:'🍉',short:'P1 10 мл'},{name:'Аня',emoji:'💧',short:'Нікобустер'}],spins:137,players:58};
-    if (path==='/api/age'){ st.age_ok=true; save(); return {state:S()}; }
-    if (path==='/api/spin'){ if(!st.age_ok) return {error:'age'}; if(st.spins_left<=0) return {error:'no_spins'}; const tot=Object.values(W).reduce((a,b)=>a+b); let r=Math.random()*tot, key='shot'; for(const k in W){ r-=W[k]; if(r<0){key=k;break;} }
-      const code='MYK-'+Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
-      st.spins_left--; st.prizes.unshift({key,title:T[key],code,used:false,emoji:SECT.find(s=>s.key===key).emoji,rank:RANKS[key]}); if(st.spins_left===0 && st.friends<3){ setTimeout(()=>{ st.friends++; st.spins_total++; st.spins_left++; save(); },8000); } save();
-      return {prize:{key,title:T[key],code,emoji:st.prizes[0].emoji},state:S()}; }
-    return {state:S()}; };
-})() : null;
+let state = null, rot = 0, spinning = false;
 async function api(path, body){
-  if (demo) return demo(path, body);
   const ctrl = new AbortController(); const to = setTimeout(()=>ctrl.abort(), 20000);
   try{
     const r = await fetch(API + path, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(Object.assign({initData, ref: refParam}, body||{})), signal: ctrl.signal});
     return await r.json();
   }catch(e){ return {error:'network'}; } finally { clearTimeout(to); }
 }
-
-// ---------- малюємо стан ----------
-function plural(n, one, few, many){ const a=n%10, b=n%100; return a===1&&b!==11?one:(a>=2&&a<=4&&(b<10||b>=20)?few:many); }
-function liveSorted(){ return (state?state.prizes:[]).filter(p=>!p.used).sort((a,b)=>(b.rank||0)-(a.rank||0)); }
+function livePrizes(){ return (state?state.prizes:[]).filter(p=>!p.used); }
 function render(){
   if (!state) return;
-  const left = state.spins_left, live = state.status==='live' || (state.status===undefined && state.active);
+  const left = state.spins_left, live = state.status==='live';
   const canSpin = left>0 && live && state.age_ok && !state.blocked;
   $('spinBtn').textContent = spinning ? '🎰 КРУТИМО…' : left>0 ? ('🎰 КРУТИТИ · ' + left) : 'СПІНИ ЗАКІНЧИЛИСЬ';
   $('spinBtn').disabled = !canSpin || spinning;
-  $('spinBtn').classList.toggle('ready', canSpin && !spinning);
   $('spins').innerHTML = live
     ? ('Спінів: <b>'+left+'</b> із '+state.spins_total+' · друзів запрошено: <b>'+state.friends+'</b>/3')
-    : 'Рулетка працює 6–8 грудня';
-  $('pips').innerHTML = Array.from({length:Math.min(state.spins_total,9)},(_,i)=>'<i class="'+(i<state.spins_total-left?'u':'')+'"></i>').join('');
-  $('friends').innerHTML = [0,1,2].map(i=>'<i class="'+(i<state.friends?'ok':'')+'">'+(i<state.friends?'🎅':'＋')+'</i>').join('') + '<span>'+(state.friends>=3?'усі бонуси зібрано':'друг = +1 спін')+'</span>';
-  // стани: пауза / ще не почалась / завершилась / блок
+    : 'Рулетка крутиться 6–8 грудня';
   const sb = $('stateBox'); let msg = '';
   if (state.blocked) msg = '⛔ Участь обмежено. Якщо це помилка, напиши менеджеру';
   else if (state.status==='paused') msg = '⏸ Рулетка ненадовго на паузі. Твої виграші й коди на місці, спробуй трохи згодом';
   else if (state.status==='before') msg = '⏳ Рулетка відкриється 6 грудня. Заходь!';
-  else if (state.status==='after') msg = '🏁 Миколай уже пішов, рулетку завершено. Дякуємо всім, хто крутив!';
-  else if (left===0 && state.friends<3) msg = '🎁 Спіни закінчились, але кожен друг дає ще один';
+  else if (state.status==='after') msg = state.codes_valid ? '🏁 Рулетку закрито, але твої коди ще діють. Тисни «Замовити з призом» 👇' : '🏁 Миколай уже пішов, акцію завершено. Дякуємо всім, хто крутив!';
+  else if (left===0 && state.friends<3) msg = '🎁 Спіни закінчились, але кожен друг дає ще один (до 3 друзів)';
   sb.textContent = msg; sb.classList.toggle('on', !!msg);
-  // виграші
   const list = $('prizes'); list.innerHTML = '';
-  const sorted = [...state.prizes].sort((a,b)=> (a.used-b.used) || ((b.rank||0)-(a.rank||0)));
-  const best = liveSorted()[0];
+  const sorted = [...state.prizes].sort((a,b)=> (a.used-b.used));
   if (sorted.length){ $('prizesCard').style.display='block';
-    $('liveN').textContent = liveSorted().length ? liveSorted().length+' '+plural(liveSorted().length,'активний','активні','активних') : '';
-    sorted.forEach(p=>{ const d=document.createElement('div'); const isBest = best && p.code===best.code && liveSorted().length>1;
-      d.className='prize'+(p.used?' used':'')+(isBest?' best':'');
-      d.innerHTML='<div class="e">'+esc(p.emoji)+'</div><div class="t">'+esc(p.title)+(isBest?'<small>⭐ найкращий — бери його</small>':'')+(p.used?'<small style="color:#6b7280">✔ уже використано</small>':'')+'</div><div class="c" title="Скопіювати">'+esc(p.code)+' 📋</div>';
+    sorted.forEach(p=>{ const d=document.createElement('div');
+      d.className='prize'+(p.used?' used':'');
+      d.innerHTML='<div class="e">'+esc(p.emoji)+'</div><div class="t">'+esc(p.title)+(p.used?'<small style="color:#6b7280">✔ уже використано</small>':'')+'</div><div class="c" title="Скопіювати">'+esc(p.code)+' 📋</div>';
       d.querySelector('.c').onclick=(e)=>{ e.stopPropagation(); copyText(p.code); };
-      if (!p.used) d.onclick=()=> orderWith(p);
       list.appendChild(d); });
   }
   const lg = $('legend'); lg.innerHTML='';
-  [...state.prizes_all].sort((a,b)=>(b.rank||0)-(a.rank||0)).forEach(p=>{ const d=document.createElement('div'); d.className = p.key==='xros'?'top':''; d.textContent = p.emoji+' '+p.short; d.onclick=()=>showOnWheel(p.key); lg.appendChild(d); });
-  if (state.channel) $('chanLink').href = state.channel; else $('chanLink').style.display='none';
-  if (state.reviews) $('revLink').href = state.reviews; else $('revLink').style.display='none';
-  if (state.first_name) $('hello').innerHTML = greet()+', <b>'+esc(state.first_name)+'</b>! 🎄';
-  $('hint').classList.toggle('on', canSpin && !store.get('hinted', false) && !spinning);
+  state.prizes_all.forEach(p=>{ const d=document.createElement('div'); d.className = p.key==='xros'?'top':''; d.textContent = p.emoji+' '+p.short; lg.appendChild(d); });
   if (state.ends_at) endsAt = new Date(state.ends_at).getTime();
+  if (state.code_end_human){ $('codeEnd').textContent = state.code_end_human; $('rulesNote').textContent = 'Приз дійсний із замовленням від 300 ₴ до '+state.code_end_human+' включно. Один приз на одне замовлення. Подарунок-товар додається до будь-якого замовлення, а знижка −10 % рахується на товари за звичайною ціною (не на сети Outlet). Опт і дроп участі не беруть.'; }
 }
-function greet(){ const h = new Date().getHours(); return h<5?'Доброї ночі':h<12?'Доброго ранку':h<18?'Добрий день':'Добрий вечір'; }
-
-// таймер до кінця акції + «останній день»
+// таймер: скільки ще можна крутити
 let endsAt = new Date('2026-12-08T23:59:59+02:00').getTime();
 function clock(){
   const ms = endsAt - Date.now();
-  if (ms<=0){ $('timer').textContent='завершено'; return; }
+  if (ms<=0){ $('timer').textContent='рулетку закрито'; $('lastday').classList.remove('on'); return; }
   const d=Math.floor(ms/864e5), h=Math.floor(ms%864e5/36e5), m=Math.floor(ms%36e5/6e4), s=Math.floor(ms%6e4/1e3);
   $('timer').textContent = (d? d+'д ':'') + String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
   $('timerChip').classList.toggle('hot', ms < 3*36e5);
@@ -399,42 +250,24 @@ function clock(){
 }
 clock(); setInterval(clock, 1000);
 
-// стрічка «щойно виграли» + лічильник
-async function loadFeed(){
-  const f = await api('/api/feed'); if (!f || !f.feed) return;
-  feedCache = f;
-  $('given').textContent = f.spins + ' ' + plural(f.spins,'подарунок','подарунки','подарунків');
-  $('givenChip').style.display = f.spins >= 20 ? '' : 'none';
-  if (!f.feed.length) return;
-  const items = f.feed.map(x=>'<span>'+esc(x.emoji)+' <b>'+esc(x.name)+'</b> виграє '+esc(x.short)+'</span>').join('');
-  const line = $('tickerLine'); line.innerHTML = items + items;
-  line.style.animationDuration = Math.max(14, f.feed.length*4) + 's';
-  $('ticker').classList.add('on');
-}
-
 async function load(){
-  if (!initData && !demo){ $('spins').textContent = 'Відкрий через Telegram: @'+'elfbarstore_mykolai_bot'; return; }
+  if (!initData){ $('spins').textContent = 'Відкрий через Telegram: @'+'elfbarstore_mykolai_bot'; return; }
   const r = await api('/api/state');
   if (r.error){
-    $('spins').innerHTML = r.error==='network' ? 'Немає зв\'язку з сервером' : 'Не вдалось увійти. Відкрий рулетку ще раз із Telegram';
+    $('spins').textContent = r.error==='network' ? 'Немає зв\'язку з сервером' : 'Не вдалось увійти. Відкрий рулетку ще раз із Telegram';
     const sb=$('stateBox'); sb.innerHTML='Щось пішло не так 😕<button class="btn" id="retry">Спробувати ще раз</button>'; sb.classList.add('on'); $('retry').onclick=()=>{ sb.classList.remove('on'); load(); };
     return;
   }
   const prev = state; state = r.state; render();
   if (prev && state.spins_total > prev.spins_total){ toast('🎁 +1 спін від друга!'); haptic('notify'); confetti(60); }
   if (!state.age_ok) $('age').classList.add('on');
-  loadFeed();
 }
 load();
-document.querySelectorAll('.card').forEach((c,i)=> setTimeout(()=>c.classList.add('in'), 120+i*90));
-// повертаєшся в застосунок — оновлюємо стан (раптом друг уже крутнув)
+// повернувся в застосунок — оновлюємо стан (раптом друг уже крутнув)
 document.addEventListener('visibilitychange', ()=>{ if (!document.hidden && state && !spinning) load(); });
 setInterval(()=>{ if (!document.hidden && state && !spinning) load(); }, 45000);
-// немає інтернету
-function net(){ $('offline').classList.toggle('on', !navigator.onLine); }
-addEventListener('online', ()=>{ net(); if(state) load(); }); addEventListener('offline', net); net();
 
-$('ageChk').onchange = ()=>{ $('ageBtn').disabled = !$('ageChk').checked; haptic('select'); };
+$('ageChk').onchange = ()=>{ $('ageBtn').disabled = !$('ageChk').checked; };
 $('ageBtn').onclick = async ()=>{
   if (!$('ageChk').checked) return;
   $('ageBtn').disabled = true;
@@ -447,11 +280,10 @@ $('ageNo').onclick = ()=>{
   setTimeout(()=>{ try{ tgApp && tgApp.close(); }catch(e){} }, 2500);
 };
 
-// ---------- спін ----------
-const ERR = {slow:'Не так швидко 🙂 Секунду', paused:'Рулетка на паузі, спробуй трохи згодом', inactive:'Рулетка зараз не працює', blocked:'Участь обмежено', network:'Немає зв\'язку, спробуй ще раз', server:'Сервер задумався, спробуй ще раз', auth:'Відкрий рулетку заново з Telegram'};
-async function spin(){
-  if (spinning || !state || state.spins_left<=0 || $('spinBtn').disabled) return;
-  spinning = true; store.set('hinted', true); render(); ac();
+const ERR = {slow:'Не так швидко 🙂 Секунду', paused:'Рулетка на паузі, спробуй трохи згодом', inactive:'Рулетка зараз не крутиться', blocked:'Участь обмежено', network:'Немає зв\'язку, спробуй ще раз', server:'Сервер задумався, спробуй ще раз', auth:'Відкрий рулетку заново з Telegram'};
+$('spinBtn').onclick = async ()=>{
+  if (spinning || !state || state.spins_left<=0) return;
+  spinning = true; render();
   try{ TGV('6.2') && tgApp.enableClosingConfirmation(); }catch(e){}
   haptic('impact','medium');
   const r = await api('/api/spin');
@@ -465,73 +297,35 @@ async function spin(){
     render(); return;
   }
   const idx = SECT.findIndex(s=>s.key===r.prize.key);
-  const target = idx*SEG;
+  const target = idx*SEG;            // кут сектора відносно верху
   const jitter = (Math.random()-0.5)*SEG*0.6;
   const turns = REDUCED ? 2 : 6 + Math.floor(Math.random()*2);
   rot = rot - (rot % (2*Math.PI)) + turns*2*Math.PI + (2*Math.PI - target) + jitter;
-  glowKey = null; drawWheel(); clearTimeout(glowT); cv.style.transition = '';
   cv.style.transform = 'rotate('+rot+'rad)';
-  lampSpeed(70); lastAng = wheelAngle(); lastT = performance.now(); watchSpin();
-  const dur = REDUCED ? 2300 : 5300;
   setTimeout(()=>{
-    stopWatch(); lampSpeed(420);
     try{ TGV('6.2') && tgApp.disableClosingConfirmation(); }catch(e){}
     state = r.state; spinning=false; render();
     const jack = r.prize.key==='xros';
-    lastWin = r.prize;
     $('mEmoji').textContent = r.prize.emoji;
-    $('mTitle').textContent = jack ? 'ДЖЕКПОТ! 👑' : ['Ти виграв!','Є подарунок!','Миколай розщедрився!','Ловиш приз!'][Math.random()*4|0];
+    $('mTitle').textContent = jack ? 'ДЖЕКПОТ! 👑' : 'Ти виграв!';
     $('mText').textContent = r.prize.title;
     $('mCode').textContent = r.prize.code;
     $('mbox').classList.toggle('jack', jack);
+    $('mAgain').textContent = state.spins_left>0 ? ('🎰 КРУТИТИ ЩЕ · '+state.spins_left) : '👥 ЗАПРОСИТИ ДРУГА · +1 СПІН';
     $('modal').classList.add('on');
-    $('sr').textContent = 'Виграш: '+r.prize.title+', код '+r.prize.code;
-    haptic('notify','success'); jingle(jack);
-    confetti(jack ? 320 : 120);
-    if (jack){ $('flash').classList.remove('on'); void $('flash').offsetWidth; $('flash').classList.add('on'); document.body.classList.add('shake'); setTimeout(()=>document.body.classList.remove('shake'),700); setTimeout(()=>confetti(200),900); }
+    haptic('notify','success');
+    confetti(jack ? 300 : 120);
     backBtn(true);
-    loadFeed();
-  }, dur);
-}
-$('spinBtn').onclick = spin;
-addEventListener('keydown', e=>{ if ((e.code==='Space'||e.code==='Enter') && !$('modal').classList.contains('on') && !$('age').classList.contains('on') && document.activeElement===document.body){ e.preventDefault(); spin(); } });
-// змах по колесу = спін
-(function(){ let sx=0, sy=0, st=0; const wb=$('wheelbox');
-  wb.addEventListener('touchstart', e=>{ const t=e.touches[0]; sx=t.clientX; sy=t.clientY; st=performance.now(); }, {passive:true});
-  wb.addEventListener('touchend', e=>{ const t=e.changedTouches[0]; const dx=t.clientX-sx, dy=t.clientY-sy, dt=performance.now()-st; if (Math.hypot(dx,dy)>60 && dt<450) spin(); }, {passive:true});
-  wb.addEventListener('contextmenu', e=>e.preventDefault());
-})();
-// показати приз на колесі
-function showOnWheel(key){
-  if (spinning) return;
-  const idx = SECT.findIndex(s=>s.key===key); if (idx<0) return;
-  glowKey = key; drawWheel(); haptic('select');
-  rot = rot - (rot % (2*Math.PI)) + 2*Math.PI + (2*Math.PI - idx*SEG);
-  cv.style.transition = 'transform 1.1s cubic-bezier(.3,.9,.3,1)'; cv.style.transform = 'rotate('+rot+'rad)';
-  $('wheelbox').scrollIntoView({behavior:'smooth', block:'center'});
-  clearTimeout(glowT); glowT = setTimeout(()=>{ glowKey=null; drawWheel(); cv.style.transition=''; }, 2200);
-}
-// пасхалка: Миколай на ступиці
-let hoCount = 0;
-$('hub').onclick = ()=>{ const h=$('hub'); h.classList.remove('hoho'); void h.offsetWidth; h.classList.add('hoho'); haptic('impact','light'); hoCount++;
-  tone(196,.18,'sine',.12); tone(165,.25,'sine',.12,.2);
-  toast(hoCount%5===0 ? '🎅 Хо-хо-хо! Ти мені подобаєшся' : '🎅 Хо-хо-хо!'); snowBurst(); };
-
-// ---------- модалка ----------
-let lastWin = null;
-function closeModal(){ $('modal').classList.remove('on'); backBtn(false); if (state && state.prizes.length) setTimeout(()=>$('prizesCard').scrollIntoView({behavior:'smooth',block:'start'}), 150); }
+  }, REDUCED ? 2300 : 5300);
+};
+function closeModal(){ $('modal').classList.remove('on'); backBtn(false); }
 $('mOk').onclick = closeModal;
 $('modal').addEventListener('click', e=>{ if (e.target===$('modal')) closeModal(); });
-addEventListener('keydown', e=>{ if (e.key==='Escape' && $('modal').classList.contains('on')) closeModal(); });
 function backBtn(on){ try{ if(!TGV('6.1')) return; if(on){ tgApp.BackButton.show(); tgApp.BackButton.onClick(closeModal);} else { tgApp.BackButton.offClick(closeModal); tgApp.BackButton.hide(); } }catch(e){} }
 $('mCopy').onclick = ()=> copyText($('mCode').textContent);
 $('mCode').onclick = ()=> copyText($('mCode').textContent);
-$('mOrder').onclick = ()=>{ if (lastWin) orderWith(lastWin); };
-$('mBrag').onclick = ()=>{
-  if (!state || !lastWin) return;
-  const text = '🎅 Я виграв '+(lastWin.key==='xros'?'под Xros Mini 👑':lastWin.title.split(' (')[0])+' у рулетці Миколая від Elfbarstore! Тримай посилання, там 3 спіни і подарунок у кожне замовлення 🎰';
-  openLink('https://t.me/share/url?url='+encodeURIComponent(state.ref_link)+'&text='+encodeURIComponent(text));
-};
+$('mOrder').onclick = order;
+$('mAgain').onclick = ()=>{ closeModal(); if (state && state.spins_left>0) $('spinBtn').click(); else $('shareBtn').click(); };
 
 let toastT; function toast(t){ const e=$('toast'); e.textContent=t||'Скопійовано'; e.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove('on'),1800); }
 async function copyText(t){
@@ -539,34 +333,28 @@ async function copyText(t){
   try{ await navigator.clipboard.writeText(t); toast('Скопійовано: '+t); return; }catch(e){}
   try{ const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); ta.remove(); toast('Скопійовано: '+t); }catch(e){ toast('Не вдалось скопіювати, запиши код: '+t); }
 }
-function draft(prizes){
+function draft(){
+  const live = livePrizes();
   let t = 'Привіт! Хочу зробити замовлення 🎅\n';
-  if (prizes.length){ t += 'Мій приз із рулетки Миколая 🎁\n' + prizes.map(p=>p.code+' — '+p.title).join('\n') + '\n'; }
+  if (live.length){ t += (live.length===1?'Мій код з рулетки Миколая 🎁\n':'Мої коди з рулетки Миколая 🎁 (один на замовлення)\n') + live.map(p=>p.code+' — '+shortTitle(p)).join('\n') + '\n'; }
   return t + '\nЗамовлення:\n';
 }
-function managerDraft(){ const b = liveSorted()[0]; return draft(b ? [b] : []); }
-function orderWith(p){ haptic('impact','light'); openLink('https://t.me/'+(state?state.manager:'elfbarstore_manager')+'?text='+encodeURIComponent(draft([p]))); }
-$('orderBtn').onclick = ()=> openLink('https://t.me/'+(state?state.manager:'elfbarstore_manager')+'?text='+encodeURIComponent(managerDraft()));
+function shortTitle(p){ const a = (state.prizes_all||[]).find(x=>x.key===p.key); return a ? a.short : p.title; }
+function order(){ haptic('impact','light'); openLink('https://t.me/'+(state?state.manager:'elfbarstore_manager')+'?text='+encodeURIComponent(draft())); }
+$('orderBtn').onclick = order;
 $('shareBtn').onclick = ()=>{
   if (!state) return;
   haptic('impact','light');
   const text = '🎅 Миколай в Elfbarstore: крути святкову рулетку, подарунок у кожне замовлення 6–8 грудня. Тримай 3 спіни 🎰';
   openLink('https://t.me/share/url?url='+encodeURIComponent(state.ref_link)+'&text='+encodeURIComponent(text));
 };
-$('copyRef').onclick = ()=>{ if (state) copyText(state.ref_link); };
-// додати рулетку на головний екран телефону (нові версії Telegram)
-try{ if (TGV('8.0')){ tgApp.checkHomeScreenStatus(s=>{ if (s==='missed') $('homeBtn').style.display='block'; }); $('homeBtn').onclick=()=>tgApp.addToHomeScreen(); } }catch(e){}
 
-// ---------- сніг: реагує на рух пальця ----------
-let wind = 0, flakes = [], SW = 0, SH = 0;
-(function(){ const c=$('snow'), x=c.getContext('2d'); function rs(){SW=c.width=innerWidth;SH=c.height=innerHeight; flakes=Array.from({length:REDUCED?0:110},()=>mk(Math.random()*SH));} function mk(y){ return {x:Math.random()*SW,y:y,r:1+Math.random()*2.5,s:.4+Math.random()*1.1,o:.25+Math.random()*.6}; } rs(); addEventListener('resize',rs);
-  let px=null; addEventListener('touchmove', e=>{ const t=e.touches[0]; if(px!==null) wind = Math.max(-4,Math.min(4, wind+(t.clientX-px)*.05)); px=t.clientX; }, {passive:true}); addEventListener('touchend', ()=>px=null, {passive:true});
-  (function tickS(){ x.clearRect(0,0,SW,SH); wind*=.97; flakes.forEach(f=>{ f.y+=f.s; f.x+=Math.sin(f.y/40)*.3+wind*f.s; if(f.y>SH){f.y=-5;f.x=Math.random()*SW;} if(f.x>SW) f.x=0; if(f.x<0) f.x=SW; if(f.vy){ f.y+=f.vy; f.vy*=.94; } x.globalAlpha=f.o; x.fillStyle='#fff'; x.beginPath(); x.arc(f.x,f.y,f.r,0,7); x.fill(); }); if(flakes.length>160) flakes.splice(110, flakes.length-160); requestAnimationFrame(tickS); })(); })();
-function snowBurst(){ if (REDUCED) return; const b=$('hub').getBoundingClientRect(); for(let i=0;i<40;i++) flakes.push({x:b.left+b.width/2+(Math.random()-.5)*40,y:b.top+b.height/2,r:1.5+Math.random()*3,s:.3+Math.random()*.8,o:.9,vy:-4-Math.random()*6}); }
+// сніг
+(function(){ const c=$('snow'), x=c.getContext('2d'); let W,Hh,fl=[]; function rs(){W=c.width=innerWidth;Hh=c.height=innerHeight; fl=Array.from({length:REDUCED?0:110},()=>({x:Math.random()*W,y:Math.random()*Hh,r:1+Math.random()*2.5,s:.4+Math.random()*1.1,o:.25+Math.random()*.6}));} rs(); addEventListener('resize',rs);
+  (function tick(){ x.clearRect(0,0,W,Hh); fl.forEach(f=>{ f.y+=f.s; f.x+=Math.sin(f.y/40)*.3; if(f.y>Hh){f.y=-5;f.x=Math.random()*W;} x.globalAlpha=f.o; x.fillStyle='#fff'; x.beginPath(); x.arc(f.x,f.y,f.r,0,7); x.fill(); }); requestAnimationFrame(tick); })(); })();
 // конфеті
 function confetti(n){ if (REDUCED) n = Math.min(n, 40); const c=$('confetti'), x=c.getContext('2d'); c.width=innerWidth; c.height=innerHeight; const cols=['#e4162b','#fff','#ff3b4e','#fff','#e4162b','#ffd6da','#ffd34d'];
   const ps=Array.from({length:n},()=>({x:innerWidth/2,y:innerHeight*0.35,vx:(Math.random()-0.5)*14,vy:-6-Math.random()*10,r:4+Math.random()*5,c:cols[Math.random()*cols.length|0],a:Math.random()*6}));
   let t=0; (function f(){ x.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.vy+=0.35;p.x+=p.vx;p.y+=p.vy;p.a+=0.2; x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*0.6);x.restore();}); if(t++<150) requestAnimationFrame(f); else x.clearRect(0,0,c.width,c.height); })(); }
-if (DEMO){ const d=document.createElement('div'); d.className='demo'; d.textContent='ДЕМО · скинути'; d.onclick=()=>{ localStorage.removeItem('myk_demo'); localStorage.removeItem('myk_hinted'); location.reload(); }; document.body.appendChild(d); }
 </script>
 </body></html>
