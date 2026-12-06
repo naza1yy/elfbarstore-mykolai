@@ -15,7 +15,7 @@ body{font-family:Montserrat,system-ui,sans-serif;background:radial-gradient(900p
 #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
 .wrap{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:18px 16px 24px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-.brand{font-weight:900;font-size:13px;letter-spacing:.5px;background:#fff;color:#111;border-radius:999px;padding:6px 12px;white-space:nowrap}.brand b{color:var(--red)}
+.brand{font-weight:900;font-size:12px;letter-spacing:.3px;background:#fff;color:#111;border-radius:999px;padding:6px 12px;white-space:nowrap}.brand b{color:var(--red)}
 .date{background:#fff;color:#111;border-radius:12px;padding:6px 10px;font-weight:800;font-size:12px;white-space:nowrap}
 .tools{display:flex;gap:6px;align-items:center}
 .ico{width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -101,14 +101,19 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
 .chk input{width:26px;height:26px;flex:0 0 26px;accent-color:#e4162b}
 .abox .btn{margin-top:14px}
 .abox .btn.ghost{background:transparent;color:#888;border:0;font-size:13px;padding:8px;margin-top:6px}
-.win{position:fixed;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom));z-index:70;display:flex;align-items:center;gap:10px;background:#fff;color:#111;border-radius:18px;padding:10px 12px;box-shadow:0 12px 40px rgba(0,0,0,.5);transform:translateY(140%);transition:transform .35s cubic-bezier(.2,1.2,.4,1)}
-.win.on{transform:none}
-.win .we{font-size:34px;line-height:1}
-.win .wt{flex:1;min-width:0;font-size:12px;font-weight:700;color:#444;line-height:1.25}
-.win .wt b{display:block;font-size:14px;color:#111}
-.win .wt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.win .wc{border:0;background:#111;color:#fff;font:900 13px Montserrat,sans-serif;letter-spacing:1px;border-radius:12px;padding:10px 10px;cursor:pointer;white-space:nowrap}
+.win{position:absolute;inset:-14px;z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transform:scale(.4);transition:opacity .25s,transform .45s cubic-bezier(.2,1.5,.4,1)}
+.win.on{opacity:1;transform:none;pointer-events:auto}
+.win .rays{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.22) 0 10deg,transparent 10deg 20deg),radial-gradient(circle,rgba(228,22,43,.95) 30%,rgba(13,13,15,.92) 72%);animation:rays 6s linear infinite}
+@keyframes rays{to{transform:rotate(360deg)}}
+.win .wbox{position:relative;background:#fff;color:#111;border-radius:24px;padding:16px 16px 12px;width:74%;text-align:center;box-shadow:0 0 0 5px var(--red),0 18px 50px rgba(0,0,0,.6)}
+.win .we{font-size:62px;line-height:1;animation:wpop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes wpop{from{transform:scale(0) rotate(-90deg)}}
+.win .wl{font-size:12px;font-weight:900;letter-spacing:2px;color:var(--red);margin-top:4px}
+.win .wt{font-size:17px;font-weight:900;line-height:1.15;margin:2px 0 8px}
+.win .wc{display:block;width:100%;border:0;background:#111;color:#fff;font:900 18px Montserrat,sans-serif;letter-spacing:2px;border-radius:12px;padding:9px;cursor:pointer}
 .win .wc:active{background:var(--red)}
+.win .wc::after{content:" 📋";font-size:14px}
+.win .wh{font-size:11px;font-weight:700;color:#777;margin-top:7px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#111;color:#fff;border:2px solid var(--red);border-radius:14px;padding:10px 16px;font-weight:800;font-size:14px;opacity:0;transition:.25s;z-index:90;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}canvas#wheel{transition-duration:2.2s}}
@@ -116,7 +121,7 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
 <body>
 <canvas id="snow"></canvas>
 <div class="wrap">
-  <div class="top"><div class="brand">ELFBARSTORE <b>× МИКОЛАЙ</b></div><div class="tools"><button class="ico" id="soundBtn" aria-label="Звук">🔊</button><div class="date">6 · 7 · 8 ГРУДНЯ</div></div></div>
+  <div class="top"><div class="brand">ELFBARSTORE <b>× МИКОЛАЙ</b></div><div class="tools"><button class="ico" id="soundBtn" aria-label="Звук">🔊</button><div class="date">6–8 ГРУДНЯ</div></div></div>
   <h1>СВЯТКОВА РУЛЕТКА<span>подарунок у кожне замовлення</span></h1>
   <div class="sub">Крути, виграй приз і назви код менеджеру при замовленні</div>
   <div class="meta">
@@ -130,6 +135,7 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
     <div class="rim" id="rim"></div>
     <canvas id="wheel" width="800" height="800" aria-hidden="true"></canvas>
     <div class="hub">🎅</div>
+    <div class="win" id="win"><div class="rays"></div><div class="wbox"><div class="we" id="wEmoji">🎁</div><div class="wl">ТИ ВИГРАВ</div><div class="wt" id="wTitle"></div><button class="wc" id="wCode">MYK-····</button><div class="wh">приз збережено ↓ крути далі</div></div></div>
   </div>
   <button class="btn" id="spinBtn" disabled>КРУТИТИ</button>
   <div class="spins" id="spins">Завантаження…</div>
@@ -173,7 +179,6 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
   <div class="muted" style="margin-top:10px">Усі коди зберігаються, при замовленні обереш один із них</div>
   <button class="linkbtn" id="mOk">закрити</button>
 </div></div>
-<div class="win" id="win"><div class="we" id="wEmoji">🎁</div><div class="wt"><b id="wTitle">Ти виграв!</b><span id="wText"></span></div><button class="wc" id="wCode">MYK-····</button></div>
 <canvas class="confetti" id="confetti"></canvas>
 <div class="toast" id="toast">Скопійовано</div>
 
@@ -338,7 +343,8 @@ $('ageNo').onclick = ()=>{
 const ERR = {slow:'Не так швидко 🙂 Секунду', paused:'Рулетка на паузі, спробуй трохи згодом', inactive:'Рулетка зараз не крутиться', blocked:'Участь обмежено', network:'Немає зв\'язку, спробуй ще раз', server:'Сервер задумався, спробуй ще раз', auth:'Відкрий рулетку заново з Telegram'};
 $('spinBtn').onclick = async ()=>{
   if (spinning || !state || state.spins_left<=0) return;
-  spinning = true; render(); ac(); clearTimeout(winT); $('win').classList.remove('on');
+  hideWin();
+  spinning = true; render(); ac();
   try{ TGV('6.2') && tgApp.enableClosingConfirmation(); }catch(e){}
   haptic('impact','medium');
   const r = await api('/api/spin');
@@ -385,12 +391,16 @@ let pendingFly = null, winT = 0, lastPrize = null;
 // стрічка виграшу знизу: показує приз і код, сама ховається, приз летить у лоток
 function showWin(prize){
   lastPrize = prize;
-  $('wEmoji').textContent = prize.emoji; $('wTitle').textContent = 'Ти виграв: '+prize.title.split(' (')[0]; $('wText').textContent = 'Код збережено в твоїх призах, крути далі'; $('wCode').textContent = prize.code;
+  $('wEmoji').textContent = prize.emoji; $('wTitle').textContent = prize.title.split(' (')[0]; $('wCode').textContent = prize.code;
   const w = $('win'); w.classList.add('on');
-  clearTimeout(winT); winT = setTimeout(()=>{ w.classList.remove('on'); flyFrom($('wEmoji'), prize.emoji); }, 2600);
+  clearTimeout(winT); winT = setTimeout(hideWin, 3500);
 }
-$('wCode').onclick = ()=> copyText($('wCode').textContent);
-$('win').onclick = (e)=>{ if (e.target.id==='wCode') return; clearTimeout(winT); $('win').classList.remove('on'); flyFrom($('wEmoji'), lastPrize?lastPrize.emoji:'🎁'); };
+function hideWin(){
+  const w = $('win'); if (!w.classList.contains('on')) return;
+  clearTimeout(winT); flyFrom($('wEmoji'), lastPrize ? lastPrize.emoji : '🎁'); w.classList.remove('on');
+}
+$('wCode').onclick = (e)=>{ e.stopPropagation(); copyText($('wCode').textContent); clearTimeout(winT); winT = setTimeout(hideWin, 2500); };
+$('win').onclick = hideWin;
 function closeModal(){
   $('modal').classList.remove('on'); backBtn(false);
   if (pendingFly){ flyToTray(pendingFly); pendingFly = null; }
