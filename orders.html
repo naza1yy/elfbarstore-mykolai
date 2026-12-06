@@ -1,0 +1,119 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Замовлення · Рулетка Миколая</title>
+<style>
+:root{--bg:#0c0a0b;--card:#161315;--raise:#201c1f;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--ink:#f5f2f3;--ink2:#a9a2a6;--red:#e4162b;--ok:#22c55e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:0 12px 60px;max-width:720px;margin:0 auto}
+header{position:sticky;top:0;z-index:5;background:rgba(12,10,11,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}h1 small{font-size:12px;color:var(--ink2);font-weight:500;margin-left:auto}
+.q{margin-top:10px;width:100%;background:var(--raise);border:1px solid var(--line2);border-radius:12px;color:var(--ink);font-size:16px;padding:11px 14px;outline:none}
+.q:focus{border-color:var(--red)}
+.tabs{display:flex;gap:6px;margin-top:10px;overflow-x:auto}
+.tabs button{flex:none;background:var(--raise);border:1px solid var(--line);color:var(--ink2);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer}
+.tabs button.on{background:#fff;color:#141215;border-color:#fff}
+.tabs b{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;text-align:center}
+.tabs button.on b{background:#141215}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
+.card.new{border-color:rgba(228,22,43,.55);box-shadow:0 0 0 1px rgba(228,22,43,.25) inset}
+.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.who .n{font-weight:800;font-size:16px}.who a{color:#7cc4ff;text-decoration:none;font-weight:600}
+.who .t{margin-left:auto;color:var(--ink2);font-size:12.5px}
+.meta{color:var(--ink2);font-size:12.5px;margin-top:3px}
+.pr{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px;border-radius:12px;background:var(--raise);border:1px solid var(--line);flex-wrap:wrap}
+.pr.pick{border-color:#ffb800;background:rgba(255,184,0,.08)}
+.pr .e{font-size:20px}.pr .s{font-weight:700}.pr code{font:600 13px ui-monospace,Menlo,monospace;color:var(--ink2);cursor:pointer}
+.pr .tag{font-size:11px;font-weight:800;color:#ffb800;text-transform:uppercase;letter-spacing:.04em}
+.pr .used{color:var(--ok);font-weight:700;font-size:13px}
+.pr .act{margin-left:auto;display:flex;gap:6px;align-items:center}
+.sum{width:84px;background:#0f0d0e;border:1px solid var(--line2);border-radius:9px;color:var(--ink);padding:8px;font-size:15px}
+.btn{background:var(--raise);border:1px solid var(--line2);border-radius:10px;color:var(--ink);padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.btn.g{background:var(--ok);border-color:var(--ok);color:#06210f}
+.btn.r{background:transparent;color:#ff8792;border-color:rgba(255,135,146,.35)}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.empty{color:var(--ink2);text-align:center;padding:40px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+</style></head><body>
+<header>
+<h1>🛒 Замовлення з рулетки <small id="upd">…</small></h1>
+<input class="q" id="q" placeholder="🔍 Код MYK-…, ім'я або @нік" autocomplete="off" inputmode="search">
+<div class="tabs" id="tabs"></div>
+</header>
+<main id="list"></main>
+<div class="toast" id="toast"></div>
+<script>
+const API="https://gxsklslbwbgqsavswgob.supabase.co/functions/v1/mykolai";
+const K=new URLSearchParams(location.hash.slice(1)).get("k")||localStorage.getItem("myk_k")||"";
+if(K)localStorage.setItem("myk_k",K);
+let D=null,tab="wait",busy=false;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ago=t=>{const m=Math.round((Date.now()-new Date(t))/60000);return m<1?"щойно":m<60?m+" хв тому":m<1440?Math.floor(m/60)+" год "+(m%60)+" хв тому":new Date(t).toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})};
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)};
+async function load(){
+  if(busy)return;
+  try{const r=await fetch(API+"/admin/data?k="+encodeURIComponent(K));if(!r.ok)throw 0;D=await r.json();$("#upd").textContent="оновлено "+new Date().toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"});render()}
+  catch(e){$("#list").innerHTML='<div class="empty">Не вдалося завантажити. Відкрий сторінку з посилання з /admin у боті.</div>'}
+}
+function model(){
+  const P={},S={},prize={};
+  D.prizes.forEach(p=>prize[p.key]=p);
+  D.players.forEach(p=>{if(!p.is_admin)P[p.tg_id]={...p,spins:[],orders:[],skipAt:0,unskipAt:0}});
+  D.spins.forEach(s=>{if(P[s.tg_id]){P[s.tg_id].spins.push(s);S[s.code]=s}});
+  D.log.forEach(l=>{const t=new Date(l.created_at).getTime();
+    if(l.action==="order"&&P[l.actor])P[l.actor].orders.push({t,code:l.data&&l.data.code});
+    if((l.action==="order_skip"||l.action==="order_unskip")&&l.data&&P[l.data.tg_id]){const p=P[l.data.tg_id];if(l.action==="order_skip")p.skipAt=Math.max(p.skipAt,t);else p.unskipAt=Math.max(p.unskipAt,t)}});
+  const out={wait:[],done:[],skip:[],all:[]};
+  Object.values(P).forEach(p=>{
+    if(!p.spins.length)return;
+    p.lastOrder=Math.max(0,...p.orders.map(o=>o.t));
+    p.pick=(p.orders.sort((a,b)=>b.t-a.t)[0]||{}).code||null;
+    p.lastUsed=Math.max(0,...p.spins.filter(s=>s.used_at).map(s=>new Date(s.used_at).getTime()));
+    out.all.push(p);
+    if(!p.lastOrder)return;
+    if(p.lastUsed>=p.lastOrder)out.done.push(p);
+    else if(p.skipAt>p.lastOrder&&p.skipAt>p.unskipAt)out.skip.push(p);
+    else out.wait.push(p);
+  });
+  out.wait.sort((a,b)=>b.lastOrder-a.lastOrder);out.done.sort((a,b)=>b.lastUsed-a.lastUsed);out.skip.sort((a,b)=>b.lastOrder-a.lastOrder);
+  return {out,prize};
+}
+function card(p,prize,mode){
+  const live=p.spins.filter(s=>!s.used_at),used=p.spins.filter(s=>s.used_at);
+  const fresh=mode==="wait"&&Date.now()-p.lastOrder<15*60000;
+  const list=[...live.sort((a,b)=>(b.code===p.pick)-(a.code===p.pick)),...used];
+  return `<div class="card ${fresh?"new":""}">
+   <div class="who"><span class="n">${esc(p.first_name||"Без імені")}</span>${p.username?`<a href="https://t.me/${esc(p.username)}" target="_blank">@${esc(p.username)}</a>`:`<span class="meta">без ніка · id ${p.tg_id}</span>`}
+   <span class="t">${p.lastOrder?"🛒 "+ago(p.lastOrder):""}</span></div>
+   <div class="meta">Призів: ${p.spins.length} · видано: ${used.length}${live.length>1?" · до замовлення йде <b>один</b>":""}</div>
+   ${list.map(s=>{const z=prize[s.prize_key]||{};const pk=s.code===p.pick&&!s.used_at;
+     return `<div class="pr ${pk?"pick":""}"><span class="e">${z.emoji||"🎁"}</span><div><div class="s">${esc(z.short||s.prize_key)}</div>
+      <code data-copy="${s.code}">${s.code}</code>${pk?' <span class="tag">обрав</span>':""}</div>
+      <div class="act">${s.used_at?`<span class="used">✔ видано${s.used_note?" · "+esc(s.used_note)+" ₴":""}</span> <button class="btn r" data-undo="${s.code}">↩︎</button>`
+       :`<input class="sum" type="number" inputmode="numeric" placeholder="сума ₴" id="sum-${s.code}"><button class="btn g" data-use="${s.code}">✅ Видано</button>`}</div></div>`}).join("")}
+   <div class="row">${p.username?`<a class="btn" href="https://t.me/${esc(p.username)}" target="_blank">💬 Чат</a>`:""}
+   ${mode==="wait"?`<button class="btn r" data-skip="${(live[0]||p.spins[0]).code}">🚫 Не замовив</button>`:""}
+   ${mode==="skip"?`<button class="btn" data-unskip="${p.spins[0].code}">↩︎ Повернути в чергу</button>`:""}</div></div>`;
+}
+function render(){
+  if(!D)return;
+  const {out,prize}=model();const q=$("#q").value.trim().toLowerCase().replace(/^@/,"");
+  $("#tabs").innerHTML=[["wait","⏳ Чекають"],["done","✅ Видано"],["skip","🚫 Не замовили"]].map(([k,t])=>`<button data-tab="${k}" class="${tab===k&&!q?"on":""}">${t}<b>${out[k].length}</b></button>`).join("");
+  let arr,mode=tab;
+  if(q){mode="all";arr=out.all.filter(p=>(p.first_name||"").toLowerCase().includes(q)||(p.username||"").toLowerCase().includes(q)||String(p.tg_id)===q||p.spins.some(s=>s.code.toLowerCase().includes(q.replace(/^myk-?/,"myk-"))||s.code.toLowerCase().replace("myk-","")===q));
+    const st=p=>out.wait.includes(p)?"wait":out.skip.includes(p)?"skip":"all";
+    $("#list").innerHTML=arr.length?arr.slice(0,30).map(p=>card(p,prize,st(p))).join(""):'<div class="empty">Нічого не знайшов</div>';return}
+  arr=out[tab];
+  $("#list").innerHTML=arr.length?arr.map(p=>card(p,prize,mode)).join(""):`<div class="empty">${tab==="wait"?"Черга порожня 🎉":"Поки нікого"}</div>`;
+}
+async function act(body){busy=true;try{const r=await fetch(API+"/admin/act",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({k:K,...body})});const j=await r.json();if(!j.ok)throw j}catch(e){toast("Помилка, спробуй ще");busy=false;return}busy=false;await load()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tab],[data-use],[data-undo],[data-skip],[data-unskip],[data-copy]");if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;$("#q").value="";render()}
+  else if(b.dataset.copy){navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copy);toast("Скопійовано "+b.dataset.copy)}
+  else if(b.dataset.use){const c=b.dataset.use,sum=($("#sum-"+c)||{}).value||"";b.disabled=true;act({act:"use",code:c,sum}).then(()=>toast("✅ Видано "+c+(sum?" · "+sum+" ₴":"")))}
+  else if(b.dataset.undo){if(confirm("Скасувати видачу "+b.dataset.undo+"?"))act({act:"undo",code:b.dataset.undo})}
+  else if(b.dataset.skip){act({act:"skip",code:b.dataset.skip}).then(()=>toast("Прибрав у «Не замовили»"))}
+  else if(b.dataset.unskip){act({act:"unskip",code:b.dataset.unskip})}});
+$("#q").addEventListener("input",render);
+load();setInterval(load,20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+</script></body></html>
