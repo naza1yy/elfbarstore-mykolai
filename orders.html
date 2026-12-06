@@ -52,7 +52,7 @@ const ago=t=>{const m=Math.round((Date.now()-new Date(t))/60000);return m<1?"щ�
 const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)};
 async function load(){
   if(busy)return;
-  try{const r=await fetch(API+"/admin/data?k="+encodeURIComponent(K));if(!r.ok)throw 0;D=await r.json();$("#upd").textContent="оновлено "+new Date().toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"});render()}
+  try{const r=await fetch(API+"/admin/data?k="+encodeURIComponent(K)+"&t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;D=await r.json();$("#upd").textContent="оновлено "+new Date().toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"});render()}
   catch(e){$("#list").innerHTML='<div class="empty">Не вдалося завантажити. Відкрий сторінку з посилання з /admin у боті.</div>'}
 }
 function model(){
@@ -75,6 +75,7 @@ function model(){
     else if(p.skipAt>p.lastOrder&&p.skipAt>p.unskipAt)out.skip.push(p);
     else out.wait.push(p);
   });
+  out.all.sort((a,b)=>Math.max(b.lastOrder,+new Date(b.last_seen||0),...b.spins.map(s=>+new Date(s.created_at)))-Math.max(a.lastOrder,+new Date(a.last_seen||0),...a.spins.map(s=>+new Date(s.created_at))));
   out.wait.sort((a,b)=>b.lastOrder-a.lastOrder);out.done.sort((a,b)=>b.lastUsed-a.lastUsed);out.skip.sort((a,b)=>b.lastOrder-a.lastOrder);
   return {out,prize};
 }
@@ -84,7 +85,7 @@ function card(p,prize,mode){
   const list=[...live.sort((a,b)=>(b.code===p.pick)-(a.code===p.pick)),...used];
   return `<div class="card ${fresh?"new":""}">
    <div class="who"><span class="n">${esc(p.first_name||"Без імені")}</span>${p.username?`<a href="https://t.me/${esc(p.username)}" target="_blank">@${esc(p.username)}</a>`:`<span class="meta">без ніка · id ${p.tg_id}</span>`}
-   <span class="t">${p.lastOrder?"🛒 "+ago(p.lastOrder):""}</span></div>
+   <span class="t">${p.lastOrder?"🛒 "+ago(p.lastOrder):"🎰 "+ago(Math.max(...p.spins.map(s=>+new Date(s.created_at))))}</span></div>
    ${list.map(s=>{const z=prize[s.prize_key]||{};const pk=s.code===p.pick&&!s.used_at;
      return `<div class="pr ${pk?"pick":""}"><span class="e">${z.emoji||"🎁"}</span><div><div class="s">${esc(z.short||s.prize_key)}</div>
       <code data-copy="${s.code}">${s.code}</code>${pk?' <span class="tag">обрав</span>':""}</div>
@@ -97,13 +98,14 @@ function card(p,prize,mode){
 function render(){
   if(!D)return;
   const {out,prize}=model();const q=$("#q").value.trim().toLowerCase().replace(/^@/,"");
-  $("#tabs").innerHTML=[["wait","⏳ Чекають"],["done","✅ Видано"],["skip","🚫 Не замовили"]].map(([k,t])=>`<button data-tab="${k}" class="${tab===k&&!q?"on":""}">${t}<b>${out[k].length}</b></button>`).join("");
+  $("#tabs").innerHTML=[["wait","⏳ Чекають"],["all","👥 Усі"],["done","✅ Видано"],["skip","🚫 Не замовили"]].map(([k,t])=>`<button data-tab="${k}" class="${tab===k&&!q?"on":""}">${t}<b>${out[k].length}</b></button>`).join("");
   let arr,mode=tab;
-  if(q){mode="all";arr=out.all.filter(p=>(p.first_name||"").toLowerCase().includes(q)||(p.username||"").toLowerCase().includes(q)||String(p.tg_id)===q||p.spins.some(s=>s.code.toLowerCase().includes(q.replace(/^myk-?/,"myk-"))||s.code.toLowerCase().replace("myk-","")===q));
+  if(q){mode="all";const q3=q.slice(0,2);arr=out.all.filter(p=>(p.first_name||"").toLowerCase().includes(q)||(q.length>=3&&!/myk|\d/.test(q)&&(p.first_name||"").toLowerCase().startsWith(q3))||(p.username||"").toLowerCase().includes(q)||String(p.tg_id)===q||p.spins.some(s=>s.code.toLowerCase().includes(q.replace(/^myk-?/,"myk-"))||s.code.toLowerCase().replace("myk-","")===q));
     const st=p=>out.wait.includes(p)?"wait":out.skip.includes(p)?"skip":"all";
     $("#list").innerHTML=arr.length?arr.slice(0,30).map(p=>card(p,prize,st(p))).join(""):'<div class="empty">Нічого не знайшов</div>';return}
   arr=out[tab];
-  $("#list").innerHTML=arr.length?arr.map(p=>card(p,prize,mode)).join(""):`<div class="empty">${tab==="wait"?"Черга порожня 🎉":"Поки нікого"}</div>`;
+  const st2=p=>out.wait.includes(p)?"wait":out.skip.includes(p)?"skip":"all";
+  $("#list").innerHTML=arr.length?arr.slice(0,tab==="all"?80:999).map(p=>card(p,prize,tab==="all"?st2(p):mode)).join(""):`<div class="empty">${tab==="wait"?"Черга порожня 🎉":"Поки нікого"}</div>`;
 }
 async function act(body){busy=true;try{const r=await fetch(API+"/admin/act",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({k:K,...body})});const j=await r.json();if(!j.ok)throw j}catch(e){toast("Помилка, спробуй ще");busy=false;return}busy=false;await load()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tab],[data-use],[data-undo],[data-skip],[data-unskip],[data-copy]");if(!b)return;
