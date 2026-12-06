@@ -43,6 +43,7 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
 .btn:disabled{opacity:.45;box-shadow:none}
 .btn.invite{background:linear-gradient(180deg,#fff,#f1f1f4);color:#e4162b;font-size:16px;animation:invpulse 1.8s ease-in-out infinite}
 @keyframes invpulse{50%{box-shadow:0 0 0 6px rgba(255,255,255,.18),0 8px 24px rgba(0,0,0,.4)}}
+.chbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font:800 14px Montserrat,sans-serif;cursor:pointer}.chbtn span{opacity:.6}.chbtn.adm{border-color:rgba(255,184,0,.45);background:rgba(255,184,0,.1);color:#ffd27a}
 .btn.gold{background:#fff;color:#111;box-shadow:0 8px 24px rgba(255,255,255,.15)}
 .btn.ghost{background:#111;color:#fff;border:2px solid var(--red);box-shadow:none;font-size:15px;padding:14px}
 .spins{text-align:center;color:var(--grey);font-size:13px;font-weight:700;margin-top:10px}
@@ -184,6 +185,8 @@ body{touch-action:pan-y}
   <div class="tray" id="tray"><div class="th"><div class="bag">🎁<b id="trayN">0</b></div><div class="t"><b>Твої виграші</b><br>Обери один і тисни «Замовити» під ним</div><button class="all" id="prAll">Усі ▾</button></div><div class="rule1">☝️ <b>Одне замовлення = ОДИН приз.</b> Інші не згорають: використаєш їх у наступних замовленнях до 10 грудня</div><div class="pl" id="prizes"></div><div class="swipe" id="prSwipe">гортай вбік, там ще призи →</div></div>
   <div class="state" id="stateBox"></div>
   <button class="btn gold" id="shareBtn">👥 ЗАПРОСИТИ ДРУГА · +1 СПІН</button>
+  <button class="chbtn" id="chBtn" style="display:none">📢 Наш канал Elfbarstoree · новинки й наявність <span>→</span></button>
+  <button class="chbtn adm" id="ordBtn" style="display:none">🛒 Адмінка: замовлення з рулетки <span>→</span></button>
 
   <div class="card">
     <h3>Що на рулетці</h3>
@@ -204,6 +207,7 @@ body{touch-action:pan-y}
   <button class="btn ghost" id="ageNo">Мені немає 18</button>
 </div></div>
 
+<div class="pick" id="sub"><div class="pb"><div class="pe">📢</div><h3>Підпишись на канал, щоб крутити</h3><p>Рулетка Миколая для підписників <b>Elfbarstoree</b>. Там новинки, акції й наявність 🔥 Підпишись і повертайся, спін чекає</p><button class="btn" id="subGo">📢 ПІДПИСАТИСЯ НА КАНАЛ</button><button class="pk2" id="subOk">✅ Я підписався, крутити</button></div></div>
 <div class="pick" id="pick"><div class="pb"><div class="pe" id="pkE">🎁</div><h3 id="pkT">Замовити з цим призом?</h3><p id="pkP"></p><button class="btn" id="pkOk">✅ Так, замовити з цим призом</button><button class="pk2" id="pkNo">Обрати інший</button></div></div>
 <div class="modal" id="modal"><div class="mbox" id="mbox">
   <div class="big" id="mEmoji">🎁</div>
@@ -375,6 +379,8 @@ function render(){
   $('prAll').style.display = many ? 'block' : 'none';
   $('prSwipe').style.display = many && !list.classList.contains('grid') ? 'block' : 'none';
   $('resetBtn').style.display = state.is_admin ? 'block' : 'none';
+  $('chBtn').style.display = state.channel ? 'flex' : 'none';
+  $('ordBtn').style.display = state.orders_url ? 'flex' : 'none';
   $('shareBtn').style.display = state.friends>=MF() ? 'none' : 'block';
   const lg = $('legend'); lg.innerHTML='';
   [3,2,1,0].forEach(r=>{ const items = state.prizes_all.filter(p=>rar(p.key)===r); if(!items.length) return;
@@ -449,6 +455,13 @@ async function resetMe(n){
   $('age').classList.add('on'); window.scrollTo({top:0});
   toast('Скинуто: '+n+' спінів, усе як у нового клієнта');
 }
+let SUB_URL='';
+const openTg=(u)=>{ if(!u) return; try{ tgApp.openTelegramLink(u); }catch(e){ location.href=u; } };
+$('chBtn').onclick=()=>openTg(state&&state.channel);
+$('ordBtn').onclick=()=>{ if(state&&state.orders_url) location.href=state.orders_url; };
+$('subGo').onclick=()=>{ if(!SUB_URL) return; try{ tgApp.openTelegramLink(SUB_URL); }catch(e){ location.href=SUB_URL; } };
+$('subOk').onclick=()=>{ $('sub').classList.remove('on'); setTimeout(()=>$('spinBtn').click(),150); };
+$('sub').onclick=(e)=>{ if(e.target.id==='sub') $('sub').classList.remove('on'); };
 const ERR = {slow:'Не так швидко 🙂 Секунду', paused:'Рулетка на паузі, спробуй трохи згодом', inactive:'Рулетка зараз не крутиться', blocked:'Участь обмежено', network:'Немає зв\'язку, спробуй ще раз', server:'Сервер задумався, спробуй ще раз', auth:'Відкрий рулетку заново з Telegram'};
 $('spinBtn').onclick = async ()=>{
   if (spinning || !state) return;
@@ -464,6 +477,7 @@ $('spinBtn').onclick = async ()=>{
     if(r.error==='no_spins') state.spins_left=0;
     if(r.error==='age') $('age').classList.add('on');
     if(r.error==='paused') state.status='paused';
+    if(r.error==='sub'){ SUB_URL=r.sub_url||SUB_URL; $('sub').classList.add('on'); haptic('notify'); render(); return; }
     if (ERR[r.error]) toast(ERR[r.error]);
     render(); return;
   }
