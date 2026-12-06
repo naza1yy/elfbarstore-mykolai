@@ -414,7 +414,7 @@ function draft(){
   return t + '\nЗамовлення:\n';
 }
 function shortTitle(p){ const a = (state.prizes_all||[]).find(x=>x.key===p.key); return a ? a.short : p.title; }
-function order(){ haptic('impact','light'); openLink('https://t.me/'+(state?state.manager:'elfbarstore_manager')+'?text='+encodeURIComponent(draft())); }
+function order(){ haptic('impact','light'); if (livePrizes().length) api('/api/order'); openLink('https://t.me/'+(state?state.manager:'elfbarstore_manager')+'?text='+encodeURIComponent(draft())); }
 $('orderBtn').onclick = order;
 $('shareBtn').onclick = ()=>{
   if (!state) return;
