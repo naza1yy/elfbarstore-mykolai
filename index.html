@@ -167,12 +167,12 @@ function openLink(u){ if (tgApp && tgApp.openTelegramLink && /^https:\/\/t\.me\/
 
 const SECT = [
   {key:'shot',  label:'ICE / SOUR SHOT', emoji:'🧊', bg:'#e4162b', fg:'#fff'},
-  {key:'p1',    label:'P1 10 МЛ',        emoji:'🍉', bg:'#fff', fg:'#111'},
+  {key:'liq10', label:'РІДИНА 10 МЛ',    emoji:'🍉', bg:'#fff', fg:'#111'},
   {key:'disc10',label:'−10 %',           emoji:'🔥', bg:'#111', fg:'#fff'},
   {key:'xros',  label:'XROS MINI',       emoji:'👑', bg:'#fff', fg:'#e4162b'},
-  {key:'ch10',  label:'CHASER 10 МЛ',    emoji:'🍒', bg:'#e4162b', fg:'#fff'},
+  {key:'liq30', label:'РІДИНА 30 МЛ',    emoji:'🍾', bg:'#e4162b', fg:'#fff'},
   {key:'disc15',label:'−15 %',           emoji:'💥', bg:'#111', fg:'#fff'},
-  {key:'ch30',  label:'CHASER 30 МЛ',    emoji:'🎁', bg:'#fff', fg:'#111'},
+  {key:'pod',   label:'ПОД',             emoji:'🎮', bg:'#fff', fg:'#e4162b'},
 ];
 const N = SECT.length, SEG = 2*Math.PI/N;
 const cv = $('wheel'), cx = cv.getContext('2d');
@@ -234,7 +234,7 @@ function render(){
       list.appendChild(d); });
   }
   const lg = $('legend'); lg.innerHTML='';
-  state.prizes_all.forEach(p=>{ const d=document.createElement('div'); d.className = p.key==='xros'?'top':''; d.textContent = p.emoji+' '+p.short; lg.appendChild(d); });
+  state.prizes_all.forEach(p=>{ const d=document.createElement('div'); d.className = (p.key==='xros'||p.key==='pod')?'top':''; d.textContent = p.emoji+' '+p.short; lg.appendChild(d); });
   if (state.ends_at) endsAt = new Date(state.ends_at).getTime();
   if (state.code_end_human){ $('codeEnd').textContent = state.code_end_human; $('rulesNote').textContent = 'Приз дійсний із замовленням від 300 ₴ до '+state.code_end_human+' включно. Один приз на одне замовлення. Подарунок-товар додається до будь-якого замовлення, а знижка −10 % рахується на товари за звичайною ціною (не на сети Outlet). Опт і дроп участі не беруть.'; }
 }
@@ -296,7 +296,7 @@ $('spinBtn').onclick = async ()=>{
     if (ERR[r.error]) toast(ERR[r.error]);
     render(); return;
   }
-  const idx = SECT.findIndex(s=>s.key===r.prize.key);
+  const idx = Math.max(0, SECT.findIndex(s=>s.key===r.prize.key));
   const target = idx*SEG;            // кут сектора відносно верху
   const jitter = (Math.random()-0.5)*SEG*0.6;
   const turns = REDUCED ? 2 : 6 + Math.floor(Math.random()*2);
@@ -307,10 +307,10 @@ $('spinBtn').onclick = async ()=>{
     state = r.state; spinning=false; render();
     const jack = r.prize.key==='xros';
     $('mEmoji').textContent = r.prize.emoji;
-    $('mTitle').textContent = jack ? 'ДЖЕКПОТ! 👑' : 'Ти виграв!';
+    $('mTitle').textContent = jack ? 'ДЖЕКПОТ! 👑' : r.prize.key==='pod' ? 'ТИ ВИГРАВ ПОД! 🎮' : 'Ти виграв!';
     $('mText').textContent = r.prize.title;
     $('mCode').textContent = r.prize.code;
-    $('mbox').classList.toggle('jack', jack);
+    $('mbox').classList.toggle('jack', jack || r.prize.key==='pod');
     $('mAgain').textContent = state.spins_left>0 ? ('🎰 КРУТИТИ ЩЕ · '+state.spins_left) : '👥 ЗАПРОСИТИ ДРУГА · +1 СПІН';
     $('modal').classList.add('on');
     haptic('notify','success');
