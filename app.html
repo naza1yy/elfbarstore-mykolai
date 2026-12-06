@@ -329,25 +329,26 @@ async function api(path, body){
     return await r.json();
   }catch(e){ return {error:'network'}; } finally { clearTimeout(to); }
 }
+const MF = ()=> (state && state.max_friends) || 3;
 function livePrizes(){ return (state?state.prizes:[]).filter(p=>!p.used); }
 function render(){
   if (!state) return;
   const left = state.spins_left, live = state.status==='live';
   const canSpin = left>0 && live && state.age_ok && !state.blocked;
   // спіни скінчились, але можна запросити друга — кнопка кличе запрошувати
-  const canInvite = left<=0 && live && state.age_ok && !state.blocked && state.friends<2;
+  const canInvite = left<=0 && live && state.age_ok && !state.blocked && state.friends<MF();
   $('spinBtn').textContent = spinning ? '🎰 КРУТИМО…' : left>0 ? ('🎰 КРУТИТИ · ' + left) : canInvite ? '👥 ЗАПРОСИ ДРУГА · ОТРИМАЙ СПІН' : 'СПІНИ ЗАКІНЧИЛИСЬ';
   $('spinBtn').classList.toggle('invite', canInvite && !spinning);
   $('spinBtn').disabled = !(canSpin || canInvite) || spinning;
   $('spins').innerHTML = live
-    ? ('Спінів: <b>'+left+'</b> із '+state.spins_total+' · друзів запрошено: <b>'+state.friends+'</b>/2')
+    ? ('Спінів: <b>'+left+'</b> із '+state.spins_total+' · друзів запрошено: <b>'+state.friends+'</b>/'+MF())
     : 'Рулетка крутиться 6–8 грудня';
   const sb = $('stateBox'); let msg = '';
   if (state.blocked) msg = '⛔ Участь обмежено. Якщо це помилка, напиши менеджеру';
   else if (state.status==='paused') msg = '⏸ Рулетка ненадовго на паузі. Твої виграші й коди на місці, спробуй трохи згодом';
   else if (state.status==='before') msg = '⏳ Рулетка відкриється 6 грудня. Заходь!';
   else if (state.status==='after') msg = state.codes_valid ? '🏁 Рулетку закрито, але твої коди ще діють. Тисни «Замовити з призом» 👇' : '🏁 Миколай уже пішов, акцію завершено. Дякуємо всім, хто крутив!';
-  else if (left===0 && state.friends<2) msg = '🎁 Спіни закінчились, але кожен друг дає ще один (до 2 друзів)';
+  else if (left===0 && state.friends<MF()) msg = '🎁 Спіни закінчились, але кожен друг дає ще один (до '+MF()+' друзів)';
   sb.textContent = msg; sb.classList.toggle('on', !!msg);
   $('tray').classList.toggle('on', state.prizes.length>0);
   $('trayN').textContent = livePrizes().length;
@@ -367,7 +368,7 @@ function render(){
   $('prAll').style.display = many ? 'block' : 'none';
   $('prSwipe').style.display = many && !list.classList.contains('grid') ? 'block' : 'none';
   $('resetBtn').style.display = state.is_admin ? 'block' : 'none';
-  $('shareBtn').style.display = state.friends>=2 ? 'none' : 'block';
+  $('shareBtn').style.display = state.friends>=MF() ? 'none' : 'block';
   const lg = $('legend'); lg.innerHTML='';
   [3,2,1,0].forEach(r=>{ const items = state.prizes_all.filter(p=>rar(p.key)===r); if(!items.length) return;
     const h=document.createElement('div'); h.className='lh'; h.style.color=RCOL[r]; h.textContent='★'.repeat(r+1)+' '+RNAME[r]; lg.appendChild(h);
@@ -444,7 +445,7 @@ async function resetMe(n){
 const ERR = {slow:'Не так швидко 🙂 Секунду', paused:'Рулетка на паузі, спробуй трохи згодом', inactive:'Рулетка зараз не крутиться', blocked:'Участь обмежено', network:'Немає зв\'язку, спробуй ще раз', server:'Сервер задумався, спробуй ще раз', auth:'Відкрий рулетку заново з Telegram'};
 $('spinBtn').onclick = async ()=>{
   if (spinning || !state) return;
-  if (state.spins_left<=0){ if (state.friends<2) $('shareBtn').click(); return; }
+  if (state.spins_left<=0){ if (state.friends<MF()) $('shareBtn').click(); return; }
   hideWin();
   spinning = true; render(); ac();
   try{ TGV('6.2') && tgApp.enableClosingConfirmation(); }catch(e){}
@@ -482,7 +483,7 @@ $('spinBtn').onclick = async ()=>{
       $('mText').textContent = r.prize.title;
       $('mCode').textContent = r.prize.code;
       $('mbox').classList.add('jack');
-      $('mAgain').textContent = state.spins_left>0 ? ('🎰 КРУТИТИ ЩЕ · '+state.spins_left) : state.friends<2 ? '👥 ЗАПРОСИТИ ДРУГА · +1 СПІН' : 'ОК';
+      $('mAgain').textContent = state.spins_left>0 ? ('🎰 КРУТИТИ ЩЕ · '+state.spins_left) : state.friends<MF() ? '👥 ЗАПРОСИТИ ДРУГА · +1 СПІН' : 'ОК';
       $('modal').classList.add('on');
       const nm = (state.first_name||'').split(' ')[0];
       $('mNote').textContent = '🎉 '+(nm?nm+', ти':'Ти')+' справжній щасливчик! '+(r.prize.key==='x6'?'Суперприз був лише один на всіх.':'Такий приз випадає дуже рідко.')+' Він уже у твоїх виграшах.';
@@ -503,7 +504,7 @@ function showWin(prize){
   $('wEmoji').textContent = prize.emoji; $('wTitle').textContent = prize.title.split(' (')[0];
   const r = rar(prize.key); $('wRar').textContent = '★'.repeat(r+1)+' '+RNAME[r]; $('wRar').style.background = RCOL[r]; $('wRar').style.color = r===3?'#111':'#fff';
   const last = state && state.spins_left <= 0;
-  $('wInvite').style.display = last && state.friends < 2 ? 'block' : 'none';
+  $('wInvite').style.display = last && state.friends < MF() ? 'block' : 'none';
   $('wOk').textContent = last ? 'Закрити, глянути призи' : 'ОК, крутити далі';
   const w = $('win'); w.classList.add('on');
   clearTimeout(winT);
@@ -545,7 +546,7 @@ function backBtn(on){ try{ if(!TGV('6.1')) return; if(on){ tgApp.BackButton.show
 $('mCopy').onclick = ()=> copyText($('mCode').textContent);
 $('mCode').onclick = ()=> copyText($('mCode').textContent);
 $('mOrder').onclick = ()=>{ const p = lastPrize; closeModal(); if (p) orderWith(p); };
-$('mAgain').onclick = ()=>{ closeModal(); setTimeout(()=>{ if (state && state.spins_left>0) $('spinBtn').click(); else if (state && state.friends<2) $('shareBtn').click(); }, 850); };
+$('mAgain').onclick = ()=>{ closeModal(); setTimeout(()=>{ if (state && state.spins_left>0) $('spinBtn').click(); else if (state && state.friends<MF()) $('shareBtn').click(); }, 850); };
 
 let toastT; function toast(t){ const e=$('toast'); e.textContent=t||'Скопійовано'; e.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>e.classList.remove('on'),1800); }
 async function copyText(t){
