@@ -65,6 +65,8 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
 .super{margin:10px auto 0;max-width:360px;background:#111;border:2px solid #ffd34d;border-radius:14px;padding:8px 12px;text-align:center;font-size:12.5px;font-weight:800;color:#fff;box-shadow:0 0 24px rgba(255,211,77,.25)}
 .super b{color:#ffd34d;font-weight:900}.super span{display:block;font-size:11px;color:#bbb;font-weight:700;margin-top:2px}
 .resetbtn{display:none;width:100%;margin-top:14px;background:transparent;border:1px dashed #555;color:#aaa;border-radius:12px;padding:10px;font:800 12px Montserrat,sans-serif;cursor:pointer}
+@keyframes pulse{30%{transform:scale(1.06);box-shadow:0 0 0 8px rgba(228,22,43,.35)}}
+.btn.pulse{animation:pulse .7s ease 2}
 @keyframes bump{40%{transform:scale(1.35) rotate(-8deg)}}
 .fly{position:fixed;z-index:95;font-size:56px;line-height:1;pointer-events:none;transition:transform .75s cubic-bezier(.3,.7,.3,1.05),opacity .75s;will-change:transform}
 .plus{position:fixed;z-index:96;font:900 18px Montserrat,sans-serif;color:#fff;background:var(--red);border-radius:999px;padding:4px 10px;pointer-events:none;animation:plus 1s ease-out forwards}
@@ -300,7 +302,7 @@ function render(){
   sb.textContent = msg; sb.classList.toggle('on', !!msg);
   $('tray').classList.toggle('on', state.prizes.length>0);
   $('trayN').textContent = livePrizes().length;
-  const list = $('prizes'); list.innerHTML = '';
+  const list = $('prizes'); const keepX = list.scrollLeft; list.innerHTML = '';
   // однакові призи зводимо в одну картку з «2×»
   const groups = [];
   state.prizes.forEach(p=>{ const k=p.key+(p.used?'_u':''); let g=groups.find(x=>x.k===k); if(!g){ g={k, key:p.key, used:p.used, items:[]}; groups.push(g); } g.items.push(p); });
@@ -310,6 +312,7 @@ function render(){
     d.innerHTML=(g.items.length>1?'<span class="x">'+g.items.length+'×</span>':'')+'<div class="e">'+esc(p.emoji)+'</div><div class="n">'+esc(shortTitle(p))+'</div><button class="c">'+(g.used?'✔ видано':'🛒 Замовити')+'</button>';
     if (!g.used) d.querySelector('.c').onclick=(e)=>{ e.stopPropagation(); orderWith(p); };
     list.appendChild(d); });
+  list.scrollLeft = keepX;
   $('resetBtn').style.display = state.is_admin ? 'block' : 'none';
   const lg = $('legend'); lg.innerHTML='';
   state.prizes_all.forEach(p=>{ const d=document.createElement('div'); d.className = (p.key==='xros'||p.key==='upox'||p.key==='vinci'||p.key==='x6')?'top':''; d.textContent = p.emoji+' '+p.short; lg.appendChild(d); });
@@ -337,14 +340,19 @@ async function load(){
     const sb=$('stateBox'); sb.innerHTML='Щось пішло не так 😕<button class="btn" id="retry">Спробувати ще раз</button>'; sb.classList.add('on'); $('retry').onclick=()=>{ sb.classList.remove('on'); load(); };
     return;
   }
-  const prev = state; state = r.state; render();
-  if (prev && state.spins_total > prev.spins_total){ toast('🎁 +1 спін від друга!'); haptic('notify'); confetti(60); }
+  const prev = state;
+  if (prev && JSON.stringify(prev) === JSON.stringify(r.state)) return; // нічого не змінилось — не перемальовуємо
+  state = r.state; render();
+  if (prev && state.spins_total > prev.spins_total){ const n = state.spins_total - prev.spins_total; toast('🎉 Друг крутнув за твоїм посиланням: +'+n+' '+(n===1?'спін':'спіни')+'!'); haptic('notify'); confetti(80); tone(988,.1,'triangle',.1); tone(1319,.18,'triangle',.1,.1); const b=$('spinBtn'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); }
   if (!state.age_ok) $('age').classList.add('on');
 }
 load();
 // повернувся в застосунок — оновлюємо стан (раптом друг уже крутнув)
 document.addEventListener('visibilitychange', ()=>{ if (!document.hidden && state && !spinning) load(); });
-setInterval(()=>{ if (!document.hidden && state && !spinning) load(); }, 45000);
+window.addEventListener('focus', ()=>{ if (state && !spinning) load(); });
+// часто перевіряємо, чи друг уже крутнув: спін додається сам, без перезаходу (і на ПК теж)
+let polling = false;
+setInterval(async ()=>{ if (document.hidden || !state || spinning || polling || $('win').classList.contains('on')) return; polling = true; try{ await load(); } finally { polling = false; } }, 8000);
 
 $('ageChk').onchange = ()=>{ $('ageBtn').disabled = !$('ageChk').checked; };
 async function ageOk(){
@@ -497,6 +505,8 @@ function orderWith(p){
 $('shareBtn').onclick = ()=>{
   if (!state) return;
   haptic('impact','light');
+  // дозвіл боту написати тобі, коли друг крутне (Telegram питає один раз)
+  try{ if (TGV('6.9')) tgApp.requestWriteAccess(()=>{}); }catch(e){}
   const text = '🎅 Миколай в Elfbarstore: крути святкову рулетку, подарунок у кожне замовлення 6–8 грудня. Тримай три спіни 🎰';
   openLink('https://t.me/share/url?url='+encodeURIComponent(state.ref_link)+'&text='+encodeURIComponent(text));
 };
