@@ -55,6 +55,13 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
 .tray.bump .bag{animation:bump .5s cubic-bezier(.2,1.6,.4,1)}
 .pl{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 12px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .pl::-webkit-scrollbar{display:none}
+.pl.grid{flex-wrap:wrap;overflow:visible}.pl.grid .pc{flex:0 0 calc((100% - 16px)/3)}
+.tray .all{display:none;border:0;background:#f1f1f4;color:#111;font:900 12px Montserrat,sans-serif;border-radius:999px;padding:7px 11px;cursor:pointer;white-space:nowrap}
+.swipe{display:none;text-align:center;font-size:11px;font-weight:800;color:#9ca3af;margin-top:6px;animation:swp 1.6s ease-in-out infinite}
+@keyframes swp{50%{transform:translateX(6px)}}
+html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
+body{touch-action:pan-y}
+.wrap{overflow-x:clip}
 .pc{position:relative;flex:0 0 112px;scroll-snap-align:start;background:#f4f5f8;border-radius:14px;padding:9px 8px 8px;text-align:center;display:flex;flex-direction:column;align-items:center}
 .pc .e{font-size:28px;line-height:1.1}
 .pc .n{font-size:11.5px;font-weight:900;line-height:1.2;margin:4px 0 7px;min-height:28px;display:flex;align-items:center;justify-content:center}
@@ -168,7 +175,7 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
   </div>
   <button class="btn" id="spinBtn" disabled>КРУТИТИ</button>
   <div class="spins" id="spins">Завантаження…</div>
-  <div class="tray" id="tray"><div class="th"><div class="bag">🎁<b id="trayN">0</b></div><div class="t"><b>Твої виграші</b><br>До одного замовлення — один приз на вибір</div></div><div class="pl" id="prizes"></div></div>
+  <div class="tray" id="tray"><div class="th"><div class="bag">🎁<b id="trayN">0</b></div><div class="t"><b>Твої виграші</b><br>До одного замовлення — один приз на вибір</div><button class="all" id="prAll">Усі ▾</button></div><div class="pl" id="prizes"></div><div class="swipe" id="prSwipe">гортай вбік, там ще призи →</div></div>
   <div class="state" id="stateBox"></div>
   <button class="btn gold" id="shareBtn">👥 ЗАПРОСИТИ ДРУГА · +1 СПІН</button>
 
@@ -356,6 +363,9 @@ function render(){
     if (!g.used) d.querySelector('.c').onclick=(e)=>{ e.stopPropagation(); orderWith(p); };
     list.appendChild(d); });
   list.scrollLeft = keepX;
+  const many = groups.length > 3;
+  $('prAll').style.display = many ? 'block' : 'none';
+  $('prSwipe').style.display = many && !list.classList.contains('grid') ? 'block' : 'none';
   $('resetBtn').style.display = state.is_admin ? 'block' : 'none';
   const lg = $('legend'); lg.innerHTML='';
   [3,2,1,0].forEach(r=>{ const items = state.prizes_all.filter(p=>rar(p.key)===r); if(!items.length) return;
@@ -415,6 +425,7 @@ function ageNo(){
 }
 $('ageNo').onclick = ageNo;
 
+$('prAll').onclick = ()=>{ const l=$('prizes'); l.classList.toggle('grid'); $('prAll').textContent = l.classList.contains('grid') ? 'Згорнути ▴' : 'Усі ▾'; $('prSwipe').style.display = l.classList.contains('grid') ? 'none' : 'block'; };
 const AGE_HTML = $('age').querySelector('.abox').innerHTML;
 $('resetBtn').querySelectorAll('button[data-n]').forEach(b=> b.onclick = ()=> resetMe(Number(b.dataset.n)));
 $('resetBtn').querySelectorAll('button[data-r]').forEach(b=> b.onclick = ()=>{ ac(); winSound(Number(b.dataset.r)); toast(RNAME[Number(b.dataset.r)]); });
