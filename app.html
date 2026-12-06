@@ -90,6 +90,9 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
 .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:8px}
 .legend div{font-size:12px;font-weight:700;color:#2a2f3a}
 .legend div.top{color:var(--red)}
+.legend .lh{grid-column:1/-1;font-size:11px;font-weight:900;letter-spacing:1px;margin-top:8px}
+.win .rb2{display:inline-block;font-size:10px;font-weight:900;letter-spacing:1px;border-radius:999px;padding:3px 9px;margin:4px 0 2px}
+.pc .st{font-size:10px;line-height:1;margin-top:2px;letter-spacing:1px}
 .stripes{height:14px;margin-top:18px;border-radius:4px;background:repeating-linear-gradient(135deg,var(--red) 0 18px,#fff 18px 36px)}
 .foot{color:var(--grey);font-size:11px;font-weight:600;line-height:1.5;margin-top:16px;text-align:center}
 /* модалка виграшу */
@@ -159,7 +162,7 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
     <div class="rim" id="rim"></div>
     <canvas id="wheel" width="800" height="800" aria-hidden="true"></canvas>
     <div class="hub">🎅</div>
-    <div class="win" id="win"><div class="rays"></div><div class="wbox"><div class="we" id="wEmoji">🎁</div><div class="wl">ТИ ВИГРАВ</div><div class="wt" id="wTitle"></div><div class="wh">Приз нікуди не пропаде: він у «Твої призи» до 10 грудня</div><button class="wo" id="wInvite" style="display:none">👥 Запросити друга · +1 спін</button><button class="wk" id="wOk">ОК, крутити далі</button></div></div>
+    <div class="win" id="win"><div class="rays"></div><div class="wbox"><div class="we" id="wEmoji">🎁</div><div class="wl">ТИ ВИГРАВ</div><div class="rb2" id="wRar"></div><div class="wt" id="wTitle"></div><div class="wh">Приз нікуди не пропаде: він у «Твої призи» до 10 грудня</div><button class="wo" id="wInvite" style="display:none">👥 Запросити друга · +1 спін</button><button class="wk" id="wOk">ОК, крутити далі</button></div></div>
   </div>
   <button class="btn" id="spinBtn" disabled>КРУТИТИ</button>
   <div class="spins" id="spins">Завантаження…</div>
@@ -229,6 +232,11 @@ const SECT = [
   {key:'lady',  label:'LADY 30 МЛ',      emoji:'👗', bg:'#fff', fg:'#111'},
   {key:'x6',    label:'XROS 6 MINI',     emoji:'🏆', bg:'#ffd34d', fg:'#111'},
 ];
+// рарність призів: звичайний / рідкісний / епічний / легендарний
+const RAR = {shot:0,p1:0,ch10:0,nft:0,disc10:0, ch30:1,lux:1,lady:1,disc15:1,half30:1, upox:2,vinci:2,xros:2, x6:3};
+const RNAME = ['ЗВИЧАЙНИЙ','РІДКІСНИЙ','ЕПІЧНИЙ','ЛЕГЕНДАРНИЙ'];
+const RCOL = ['#9ca3af','#3b82f6','#a855f7','#ffb800'];
+const rar = k => RAR[k]||0;
 const N = SECT.length, SEG = 2*Math.PI/N;
 const cv = $('wheel'), cx = cv.getContext('2d');
 function drawWheel(){
@@ -239,6 +247,8 @@ function drawWheel(){
     cx.beginPath(); cx.moveTo(c,c); cx.arc(c,c,R,a0,a1); cx.closePath();
     cx.fillStyle = s.bg; cx.fill();
     cx.strokeStyle = '#fff'; cx.lineWidth = 4; cx.stroke();
+    const rr = rar(s.key);
+    if (rr>0){ cx.beginPath(); cx.arc(c,c,R-7,a0+0.03,a1-0.03); cx.strokeStyle = RCOL[rr]; cx.lineWidth = rr===3?14:10; cx.stroke(); }
     cx.save(); cx.translate(c,c); cx.rotate(a0 + SEG/2);
     cx.textAlign = 'right'; cx.fillStyle = s.fg || '#fff';
     let fs = 24; cx.font = '900 '+fs+'px Montserrat, sans-serif';
@@ -309,14 +319,17 @@ function render(){
   state.prizes.forEach(p=>{ const k=p.key+(p.used?'_u':''); let g=groups.find(x=>x.k===k); if(!g){ g={k, key:p.key, used:p.used, items:[]}; groups.push(g); } g.items.push(p); });
   groups.sort((a,b)=> a.used-b.used);
   groups.forEach(g=>{ const p=g.items[0], d=document.createElement('div');
-    d.className='pc'+(g.used?' used':'')+(['x6','xros','upox','vinci'].includes(g.key)?' super':''); d.dataset.key=g.key;
-    d.innerHTML=(g.items.length>1?'<span class="x">'+g.items.length+'×</span>':'')+'<div class="e">'+esc(p.emoji)+'</div><div class="n">'+esc(shortTitle(p))+'</div><button class="c">'+(g.used?'✔ видано':'🛒 Замовити')+'</button>';
+    d.className='pc'+(g.used?' used':'')+(g.key==='x6'?' super':''); d.dataset.key=g.key;
+    const rr = rar(g.key); if (rr>0) d.style.boxShadow = 'inset 0 0 0 2px '+RCOL[rr];
+    d.innerHTML=(g.items.length>1?'<span class="x">'+g.items.length+'×</span>':'')+'<div class="e">'+esc(p.emoji)+'</div><div class="st" style="color:'+RCOL[rar(g.key)]+'">'+'★'.repeat(rar(g.key)+1)+'</div><div class="n">'+esc(shortTitle(p))+'</div><button class="c">'+(g.used?'✔ видано':'🛒 Замовити')+'</button>';
     if (!g.used) d.querySelector('.c').onclick=(e)=>{ e.stopPropagation(); orderWith(p); };
     list.appendChild(d); });
   list.scrollLeft = keepX;
   $('resetBtn').style.display = state.is_admin ? 'block' : 'none';
   const lg = $('legend'); lg.innerHTML='';
-  state.prizes_all.forEach(p=>{ const d=document.createElement('div'); d.className = (p.key==='xros'||p.key==='upox'||p.key==='vinci'||p.key==='x6')?'top':''; d.textContent = p.emoji+' '+p.short; lg.appendChild(d); });
+  [3,2,1,0].forEach(r=>{ const items = state.prizes_all.filter(p=>rar(p.key)===r); if(!items.length) return;
+    const h=document.createElement('div'); h.className='lh'; h.style.color=RCOL[r]; h.textContent='★'.repeat(r+1)+' '+RNAME[r]; lg.appendChild(h);
+    items.forEach(p=>{ const d=document.createElement('div'); d.textContent=p.emoji+' '+p.short; lg.appendChild(d); }); });
   if (state.ends_at) endsAt = new Date(state.ends_at).getTime();
   if (state.code_end_human){ $('codeEnd').textContent = state.code_end_human; $('rulesNote').textContent = 'Приз дійсний із замовленням від 300 ₴ до '+state.code_end_human+' включно. Один приз на одне замовлення. Подарунок-товар додається до будь-якого замовлення, а знижки рахуються на товари за звичайною ціною (не на сети Outlet). Опт і дроп участі не беруть.'; }
 }
@@ -440,6 +453,7 @@ let pendingFly = null, winT = 0, lastPrize = null;
 function showWin(prize){
   lastPrize = prize;
   $('wEmoji').textContent = prize.emoji; $('wTitle').textContent = prize.title.split(' (')[0];
+  const r = rar(prize.key); $('wRar').textContent = '★'.repeat(r+1)+' '+RNAME[r]; $('wRar').style.background = RCOL[r]; $('wRar').style.color = r===3?'#111':'#fff';
   const last = state && state.spins_left <= 0;
   $('wInvite').style.display = last && state.friends < 3 ? 'block' : 'none';
   $('wOk').textContent = last ? 'Закрити, глянути призи' : 'ОК, крутити далі';
