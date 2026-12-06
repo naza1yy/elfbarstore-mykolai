@@ -182,7 +182,7 @@ body{touch-action:pan-y}
   </div>
   <button class="btn" id="spinBtn" disabled>КРУТИТИ</button>
   <div class="spins" id="spins">Завантаження…</div>
-  <div class="tray" id="tray"><div class="th"><div class="bag">🎁<b id="trayN">0</b></div><div class="t"><b>Твої виграші</b><br>Обери один і тисни «Замовити» під ним</div><button class="all" id="prAll">Усі ▾</button></div><div class="rule1">☝️ <b>Одне замовлення = ОДИН приз.</b> Інші не згорають: використаєш їх у наступних замовленнях до 10 грудня</div><div class="pl" id="prizes"></div><div class="swipe" id="prSwipe">гортай вбік, там ще призи →</div></div>
+  <div class="tray" id="tray"><div class="th"><div class="bag">🎁<b id="trayN">0</b></div><div class="t"><b>Твої виграші</b><br>Обери один і тисни «Замовити» під ним</div><button class="all" id="prAll">Усі ▾</button></div><div class="rule1">☝️ <b>Одне замовлення = ОДИН приз.</b> Інші не згорають: використаєш їх у наступних замовленнях до 10 грудня<div id="minNote" style="margin-top:6px"></div></div><div class="pl" id="prizes"></div><div class="swipe" id="prSwipe">гортай вбік, там ще призи →</div></div>
   <div class="state" id="stateBox"></div>
   <button class="btn gold" id="shareBtn">👥 ЗАПРОСИТИ ДРУГА · +1 СПІН</button>
   <button class="chbtn" id="chBtn" style="display:none">📢 Наш канал Elfbarstoree · новинки й наявність <span>→</span></button>
@@ -380,6 +380,7 @@ function render(){
   $('prSwipe').style.display = many && !list.classList.contains('grid') ? 'block' : 'none';
   $('resetBtn').style.display = state.is_admin ? 'block' : 'none';
   $('chBtn').style.display = state.channel ? 'flex' : 'none';
+  $('minNote').innerHTML = (state.min_order||300) < 450 ? '⏰ <b>Тільки до 24:00</b> приз діє із замовленням від 300 ₴. З 7 грудня — від 450 ₴' : '💳 Приз діє із замовленням <b>від '+state.min_order+' ₴</b>';
   $('ordBtn').style.display = state.orders_url ? 'flex' : 'none';
   $('shareBtn').style.display = state.friends>=MF() ? 'none' : 'block';
   const lg = $('legend'); lg.innerHTML='';
@@ -387,7 +388,7 @@ function render(){
     const h=document.createElement('div'); h.className='lh'; h.style.color=RCOL[r]; h.textContent='★'.repeat(r+1)+' '+RNAME[r]; lg.appendChild(h);
     items.forEach(p=>{ const d=document.createElement('div'); d.textContent=p.emoji+' '+p.short; lg.appendChild(d); }); });
   if (state.ends_at) endsAt = new Date(state.ends_at).getTime();
-  if (state.code_end_human){ $('codeEnd').textContent = state.code_end_human; $('rulesNote').textContent = 'Приз дійсний із замовленням від 300 ₴ до '+state.code_end_human+' включно. Один приз на одне замовлення. Подарунок-товар додається до будь-якого замовлення, а знижки рахуються на товари за звичайною ціною (не на сети Outlet). Опт і дроп участі не беруть.'; }
+  if (state.code_end_human){ $('codeEnd').textContent = state.code_end_human; $('rulesNote').textContent = 'Приз дійсний із замовленням від '+(state.min_order||300)+' ₴ до '+state.code_end_human+' включно. Один приз на одне замовлення. Подарунок-товар додається до будь-якого замовлення, а знижки рахуються на товари за звичайною ціною (не на сети Outlet). Опт і дроп участі не беруть.'; }
 }
 // таймер: скільки ще можна крутити
 let endsAt = new Date('2026-12-08T23:59:59+02:00').getTime();
