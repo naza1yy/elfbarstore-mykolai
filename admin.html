@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Рулетка Миколая · адмінка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --page:#0a0a0b; --card:#141417; --card2:#1b1b1f; --line:#25252a; --axis:#3a3a41;
+  --ink:#f3f3f5; --ink2:#9d9da6; --ink3:#6c6c75;
+  --red:#e4162b; --red-soft:rgba(228,22,43,.14); --blue:#338ced;
+  --gold:#ffd34d; --gold-soft:rgba(255,211,77,.10);
+  --good:#0aac23; --warn:#fbb315; --crit:#dc3c3d;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--page);color:var(--ink)}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:16px 16px 48px}
+.num,td,th,.tnum{font-variant-numeric:tabular-nums}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:14px}
+.top h1{font-size:19px;font-weight:800;letter-spacing:-.2px;flex:1 1 auto;min-width:0}
+.top h1 span{color:var(--ink2);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:5px 11px 5px 9px;font-size:13px;font-weight:700;white-space:nowrap;border:1px solid}
+.pill i{width:8px;height:8px;border-radius:50%;display:block}
+.pill.live{background:rgba(10,172,35,.12);border-color:rgba(10,172,35,.35);color:#7fe08c}.pill.live i{background:var(--good);box-shadow:0 0 0 3px rgba(10,172,35,.22)}
+.pill.paused{background:rgba(251,179,21,.1);border-color:rgba(251,179,21,.35);color:#ffd27a}.pill.paused i{background:var(--warn)}
+.pill.before{background:rgba(51,140,237,.1);border-color:rgba(51,140,237,.35);color:#9cc8f7}.pill.before i{background:var(--blue)}
+.pill.after{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:var(--ink2)}.pill.after i{background:var(--ink3)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;width:100%;font-size:12.5px;color:var(--ink2)}
+.bar .upd{margin-right:auto;display:inline-flex;align-items:center;gap:10px}
+.lnk{background:none;border:none;color:var(--ink);font-weight:600;font-size:12.5px;cursor:pointer;padding:4px 0;text-decoration:underline;text-decoration-color:var(--axis);text-underline-offset:3px}
+.alert .lnk{margin-left:8px;color:inherit}
+.btn{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--axis)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.tog{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;font-weight:600;color:var(--ink2)}
+.tog input{appearance:none;width:34px;height:20px;border-radius:999px;background:#2a2a30;position:relative;cursor:pointer;transition:.2s;flex:none}
+.tog input::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#bbb;transition:.2s}
+.tog input:checked{background:var(--red)}.tog input:checked::after{left:17px;background:#fff}
+.alert{border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13px;font-weight:600;border:1px solid rgba(220,60,61,.4);background:rgba(220,60,61,.1);color:#ffb3b3;display:none}
+.alert.on{display:block}
+.alert.info{border-color:rgba(51,140,237,.35);background:rgba(51,140,237,.08);color:#b9d8fa}
+
+/* countdowns */
+.cds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.cd{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.cd .l{font-size:12px;color:var(--ink2);font-weight:600}
+.cd .v{font-size:20px;font-weight:700;letter-spacing:-.3px;margin-top:2px;font-variant-numeric:tabular-nums}
+.cd .v small{font-size:12px;color:var(--ink2);font-weight:600;margin:0 4px 0 1px}
+.cd .s{font-size:11.5px;color:var(--ink3);margin-top:2px}
+.cd.hot{border-color:rgba(228,22,43,.45);background:linear-gradient(180deg,rgba(228,22,43,.10),rgba(228,22,43,0) 70%),var(--card)}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;min-width:0}
+.tile .l{font-size:12px;color:var(--ink2);font-weight:600;line-height:1.3}
+.tile .v{font-size:26px;font-weight:700;letter-spacing:-.6px;margin-top:4px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .s{font-size:11.5px;color:var(--ink3);margin-top:3px;line-height:1.3}
+.tile.acc{border-color:rgba(228,22,43,.4)}
+.tile.acc .v{color:#fff}
+.money{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+.money .tile .v{font-size:28px}
+.note{font-size:11.5px;color:var(--ink3);line-height:1.45}
+
+/* cards */
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.card h2{font-size:15px;font-weight:700;letter-spacing:-.1px}
+.card .sub{font-size:12px;color:var(--ink2);margin:2px 0 12px}
+.empty{color:var(--ink3);font-size:13px;padding:14px 0;text-align:center}
+.fade{transition:opacity .25s}.loading .fade{opacity:.55}
+
+/* funnel */
+.fn{display:flex;flex-direction:column;gap:12px}
+.fn .row .t{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:5px}
+.fn .row .t b{font-weight:700;font-size:15px}
+.fn .row .t span{color:var(--ink2)}
+.fn .trk{height:10px;background:#1f1f24;border-radius:3px;position:relative}
+.fn .fill{position:absolute;left:0;top:0;bottom:0;background:var(--red);border-radius:0 4px 4px 0;min-width:2px}
+.fn .pc{font-size:11.5px;color:var(--ink3);margin-top:4px}
+.fn .pc b{color:var(--ink2);font-weight:600}
+
+/* timeline */
+.tl{position:relative}
+.tl svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
+.tl svg:focus{outline:none}
+.tl svg:focus-visible{outline:2px solid var(--axis);outline-offset:4px;border-radius:6px}
+.tip{position:absolute;pointer-events:none;background:#202026;border:1px solid #33333b;border-radius:10px;padding:8px 10px;font-size:12px;min-width:150px;box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:0;transition:opacity .12s;z-index:5}
+.tip.on{opacity:1}
+.tip .h{color:var(--ink2);font-weight:600;margin-bottom:5px}
+.tip .r{display:flex;align-items:center;gap:7px;margin-top:2px}
+.tip .r i{width:12px;height:2px;border-radius:1px;display:block;flex:none}
+.tip .r b{font-weight:700;font-size:13px;min-width:22px}
+.tip .r span{color:var(--ink2)}
+.days{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12px;color:var(--ink2)}
+.days b{color:var(--ink);font-weight:600}
+.lg{display:flex;gap:14px;font-size:12px;color:var(--ink2);margin-bottom:6px}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.lg i{width:10px;height:10px;border-radius:2px;display:block}
+
+/* tables */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-size:11.5px;color:var(--ink2);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th.r,td.r{text-align:right}
+tr:last-child td{border-bottom:none}
+tfoot td{border-top:1px solid var(--axis);border-bottom:none;font-weight:700}
+.pz td{vertical-align:middle}
+.pz .nm{display:flex;align-items:center;gap:10px;min-width:170px}
+.pz .em{font-size:18px;width:26px;text-align:center;flex:none}
+.pz .nm b{font-weight:600;display:block}
+.pz .gate{font-size:11.5px;color:var(--ink2);margin-top:2px;font-weight:500}
+.pz .gate.open{color:#7fe08c}.pz .gate.done{color:var(--ink3)}
+.pz .pct{display:flex;align-items:center;gap:8px;justify-content:flex-end;min-width:110px}
+.pz .pct .tk{width:60px;height:6px;background:#1f1f24;border-radius:2px;position:relative;flex:none}
+.pz .pct .tk i{position:absolute;left:0;top:0;bottom:0;background:var(--red);border-radius:0 3px 3px 0}
+.pz tr.grp td{font-size:11.5px;color:var(--ink2);font-weight:600;padding-top:14px;border-bottom:1px solid var(--line)}
+.pz tr.super td{background:var(--gold-soft)}
+.pz tr.super td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+.pz tr.super .nm b{color:var(--gold)}
+.pz tr.super .pct .tk i{background:var(--gold)}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.3px;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.tag.gold{background:var(--gold);color:#1a1400}
+.tag.red{background:var(--red-soft);color:#ff8f9a}
+.tag.gray{background:#26262c;color:var(--ink2)}
+.muted{color:var(--ink3)}
+
+/* referrals */
+.refs{display:flex;flex-direction:column}
+.ref{padding:10px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 10px;align-items:start}
+.ref:last-child{border-bottom:none}
+.ref .n{color:var(--ink3);font-weight:700;font-size:13px;padding-top:1px}
+.ref .who b{font-weight:600}
+.ref .who a{color:var(--ink2);text-decoration:none;font-size:12.5px;margin-left:4px}
+.ref .cnt{font-weight:700;font-size:16px;text-align:right}
+.ref .cnt small{display:block;font-size:11px;color:var(--ink3);font-weight:500}
+.ref .list{grid-column:2/4;font-size:12px;color:var(--ink2);line-height:1.5}
+
+/* players */
+.ptools{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.inp{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;outline:none;min-width:0}
+.inp:focus{border-color:var(--axis)}
+.ptools .inp{flex:1 1 220px}
+.ptools .cnt{font-size:12.5px;color:var(--ink2)}
+.pl th{cursor:pointer;user-select:none}
+.pl th:hover{color:var(--ink)}
+.pl th.on{color:var(--ink)}
+.pl th .ar{color:var(--red);margin-left:3px}
+.pl td{white-space:nowrap}
+.pl tbody tr.p{cursor:pointer}
+.pl tbody tr.p:hover td{background:#18181c}
+.pl tbody tr.p.open td{background:#1a1a1f;border-bottom-color:transparent}
+.pl .stk{position:sticky;left:0;background:var(--card);z-index:1;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.pl thead .stk{z-index:2}
+.pl a.u{color:#9cc8f7;text-decoration:none}
+.pl a.u:hover{text-decoration:underline}
+.ok{color:#7fe08c;font-weight:700}.no{color:#ff8f9a;font-weight:700}
+.pl .pr{letter-spacing:1px}
+.pl .pr .g{position:relative}
+.det td{background:#1a1a1f;white-space:normal;padding:4px 10px 14px}
+.det .inner{position:sticky;left:10px;max-width:calc(100vw - 64px)}
+.det .meta{font-size:12px;color:var(--ink2);margin-bottom:8px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.sp{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 12px;font-size:12.5px;align-items:baseline}
+.sp .c{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--ink)}
+.sp .st{grid-column:1/-1;margin:-2px 0 6px;color:var(--ink3);font-size:11.5px}
+
+/* feed */
+.feed{display:flex;flex-direction:column}
+.fi{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;align-items:baseline}
+.fi:last-child{border-bottom:none}
+.fi .t{color:var(--ink3);font-size:12px}
+.fi .w{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fi .w small{color:var(--ink3);margin-left:5px}
+.fi .p{text-align:right;white-space:nowrap;color:var(--ink2)}
+.fi.gold .p{color:var(--gold);font-weight:700}
+.fi.pod .p{color:var(--ink);font-weight:600}
+.feedscroll{max-height:440px;overflow-y:auto;margin-right:-6px;padding-right:6px}
+
+/* code lookup */
+.lk{display:flex;gap:8px}
+.lk .inp{flex:1;text-transform:uppercase;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1px}
+.lkres{margin-top:12px;font-size:13.5px}
+.lkres .big{font-size:17px;font-weight:700;margin-bottom:4px}
+.lkres .rw{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.lkres .rw span{color:var(--ink2)}
+.lkres .rw:last-child{border-bottom:none}
+
+/* key form */
+.keybox{max-width:420px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.keybox h1{font-size:19px;font-weight:800;margin-bottom:6px}
+.keybox p{color:var(--ink2);font-size:13.5px;margin-bottom:14px}
+.keybox .lk{flex-direction:column}
+.keybox .inp{text-transform:none;letter-spacing:0}
+
+.foot{margin-top:18px;color:var(--ink3);font-size:11.5px;text-align:center;line-height:1.6}
+.foot a{color:var(--ink2)}
+
+@media (max-width:639px){
+  .pz .pct .tk{display:none}
+  .pz .pct{min-width:0}
+  .pz .nm{min-width:0}
+  .pz td:first-child{min-width:150px;max-width:165px}
+  .pz .gate{font-size:11px}
+  .pz td,.pz th{padding-left:7px;padding-right:7px}
+}
+@media (min-width:640px){
+  .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .money{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cd .v{font-size:24px}
+}
+@media (min-width:1000px){
+  .wrap{padding:24px 28px 56px}
+  .top h1{font-size:22px}
+  .tiles{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .grid.g2{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+  .grid.g3{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  .grid.g4{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .tw{margin:0;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Рулетка Миколая · адмінка
+   Дані: GET {API}?k=KEY  (ключ з #k=KEY або з localStorage)
+   Тест без сервера: admin.html?mock=1   (порожні дані: ?mock=empty)
+   ===================================================================== */
+const API = 'https://gxsklslbwbgqsavswgob.supabase.co/functions/v1/mykolai/admin/data';
+const LS_KEY = 'myk_admin_key', LS_ADM = 'myk_admin_show_admins';
+const REFRESH_MS = 30000;
+const TZ = 'Europe/Kyiv';
+const MOCK = new URLSearchParams(location.search).get('mock');
+
+/* ---------- tiny DOM helpers (textContent only: names are untrusted) ---------- */
+function h(tag, props, ...kids){
+  const el = document.createElement(tag);
+  if (props) for (const k in props){
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'style') el.style.cssText = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  add(el, kids);
+  return el;
+}
+function add(el, kids){ for (const c of (Array.isArray(kids) ? kids.flat(9) : [kids])){ if (c == null || c === false) continue; el.append(c instanceof Node ? c : String(c)); } }
+const NS = 'http://www.w3.org/2000/svg';
+function s(tag, attrs, ...kids){ const el = document.createElementNS(NS, tag); for (const k in attrs) if (attrs[k] != null) el.setAttribute(k, attrs[k]); add(el, kids); return el; }
+const $ = id => document.getElementById(id);
+const lsGet = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch(e){} };
+
+/* ---------- formatting ---------- */
+const nf = new Intl.NumberFormat('uk-UA');
+const fInt = n => nf.format(Math.round(n || 0));
+const fMoney = n => fInt(n) + ' ₴';
+const fPct = (a, b) => b ? (a / b * 100 >= 10 || a === b ? Math.round(a / b * 100) : (Math.round(a / b * 1000) / 10).toString().replace('.', ',')) + ' %' : '—';
+const pad = n => String(n).padStart(2, '0');
+const MON = ['січ','лют','бер','квіт','трав','черв','лип','серп','вер','жовт','лист','груд'];
+function plural(n, one, few, many){ n = Math.abs(n) % 100; const n1 = n % 10; if (n > 10 && n < 20) return many; if (n1 > 1 && n1 < 5) return few; if (n1 === 1) return one; return many; }
+
+/* ---------- Kyiv time ---------- */
+const dtf = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+function kp(ms){ const o = {}; for (const p of dtf.formatToParts(new Date(ms))) o[p.type] = +p.value; return { y: o.year, mo: o.month, d: o.day, h: o.hour % 24, mi: o.minute, s: o.second }; }
+// "wall clock" ms: Kyiv local time written as if it were UTC — handy for bucketing by Kyiv hour/day
+const wall = ms => { const p = kp(ms); return Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s); };
+function kyivToUtc(y, mo, d, hh = 0, mi = 0, ss = 0){ const g = Date.UTC(y, mo - 1, d, hh, mi, ss); let t = g - (wall(g) - g); t = g - (wall(t) - t); return t; }
+function dateEnd(str){ const [y, m, d] = String(str).split('-').map(Number); return kyivToUtc(y, m, d, 23, 59, 59) + 999; }
+function dateStart(str){ const [y, m, d] = String(str).split('-').map(Number); return kyivToUtc(y, m, d, 0, 0, 0); }
+const ms = iso => iso ? Date.parse(iso) : NaN;
+function fTime(iso){ const p = kp(ms(iso)); return pad(p.h) + ':' + pad(p.mi); }
+function fDT(iso){ if (!iso) return '—'; const p = kp(ms(iso)); return pad(p.d) + '.' + pad(p.mo) + ' ' + pad(p.h) + ':' + pad(p.mi); }
+function fShort(iso){ const p = kp(ms(iso)), n = kp(nowMs()); return (p.d === n.d && p.mo === n.mo) ? pad(p.h) + ':' + pad(p.mi) : pad(p.d) + '.' + pad(p.mo) + ' ' + pad(p.h) + ':' + pad(p.mi); }
+function fDay(str){ const [, m, d] = String(str).split('-').map(Number); return d + ' ' + MON[m - 1]; }
+
+/* ---------- state ---------- */
+let KEY = null, DATA = null, V = null, skew = 0, lastOk = 0, timer = null, busy = false;
+let showAdm = lsGet(LS_ADM) === '1';
+let sortKey = 'created', sortDir = -1, query = '', lookup = '', pLimit = 50;
+const opened = new Set();
+const nowMs = () => Date.now() + skew;
+
+/* =====================================================================
+   DERIVE — всі цифри рахуються тут, з сирого JSON
+   ===================================================================== */
+function noteSum(sp){ if (sp.used_note == null) return null; const n = Number(String(sp.used_note).replace(/[^\d.,]/g, '').replace(',', '.')); return isFinite(n) && n > 0 ? n : null; }
+function parseData(x){ if (x == null) return {}; if (typeof x === 'string'){ try { return JSON.parse(x); } catch(e){ return { code: x }; } } return x; }
+
+function derive(d, inclAdm){
+  const prizes = d.prizes || [], P = {};
+  prizes.forEach(p => P[p.key] = p);
+  const adm = new Set((d.admins || []).map(String));
+  (d.players || []).forEach(p => { if (p.is_admin) adm.add(String(p.tg_id)); });
+  const inc = id => inclAdm || !adm.has(String(id));
+
+  const allPlayers = d.players || [];
+  const pById = {}; allPlayers.forEach(p => pById[String(p.tg_id)] = p);
+  const players = allPlayers.filter(p => inc(p.tg_id));
+  const spins = (d.spins || []).filter(s => inc(s.tg_id)).slice().sort((a, b) => ms(a.created_at) - ms(b.created_at));
+  const log = (d.log || []).filter(l => l.actor == null || inc(l.actor)).map(l => ({ ...l, data: parseData(l.data) })).sort((a, b) => ms(a.created_at) - ms(b.created_at));
+
+  const discP = key => { const m = /^disc(\d+)$/.exec(key || ''); return m ? +m[1] / 100 : 0; };
+  const cost = sp => { const p = P[sp.prize_key], pc = discP(sp.prize_key); if (pc){ const n = noteSum(sp); return n ? n * pc / (1 - pc) : (p ? +p.cost || 0 : 0); } return p ? +p.cost || 0 : 0; };
+
+  const ageNo = new Set(log.filter(l => l.action === 'age_no').map(l => String(l.actor)));
+  const orderLog = log.filter(l => l.action === 'order');
+  const orderers = new Set(orderLog.map(l => String(l.actor)));
+  const spinBy = {}; spins.forEach(sp => (spinBy[String(sp.tg_id)] ||= []).push(sp));
+  const used = spins.filter(sp => sp.used_at);
+  const gotPrize = new Set(used.map(sp => String(sp.tg_id)));
+
+  const nPlayers = players.length;
+  const nAge = players.filter(p => p.age_ok_at).length;
+  const nAgeNo = ageNo.size;
+  const nClosed = players.filter(p => !p.age_ok_at && !ageNo.has(String(p.tg_id))).length;
+  const nSpun = Object.keys(spinBy).length;
+  const nRef = players.filter(p => p.ref_by != null && p.ref_by !== '').length;
+
+  let revenue = 0, withSum = 0, giftCost = 0, discCost = 0;
+  used.forEach(sp => { const n = noteSum(sp); if (n){ revenue += n; withSum++; } if (discP(sp.prize_key)) discCost += cost(sp); else giftCost += cost(sp); });
+
+  // per prize
+  const byPrize = {};
+  prizes.forEach(p => byPrize[p.key] = { dropped: 0, given: 0, costDropped: 0, costGiven: 0 });
+  spins.forEach(sp => { const b = byPrize[sp.prize_key] ||= { dropped: 0, given: 0, costDropped: 0, costGiven: 0 }; b.dropped++; b.costDropped += cost(sp); if (sp.used_at){ b.given++; b.costGiven += cost(sp); } });
+
+  // referrals
+  const brought = {};
+  players.forEach(p => { if (p.ref_by != null && p.ref_by !== '') (brought[String(p.ref_by)] ||= []).push(p); });
+  const refTop = Object.keys(brought).map(id => ({ id, p: pById[id], list: brought[id] }))
+    .sort((a, b) => b.list.length - a.list.length || ((b.p && b.p.friends) || 0) - ((a.p && a.p.friends) || 0));
+
+  // gate counter = non-admin spins (same rule as server)
+  const realSpins = (d.spins || []).filter(sp => !adm.has(String(sp.tg_id))).length;
+
+  return { d, P, adm, pById, players, spins, log, orderLog, ageNo, orderers, spinBy, used, gotPrize, cost,
+    nPlayers, nAge, nAgeNo, nClosed, nSpun, nRef, revenue, withSum, giftCost, discCost, byPrize, refTop, realSpins };
+}
+const pname = (V, id) => { const p = V.pById[String(id)]; return p ? (p.first_name || ('id ' + id)) : ('id ' + id); };
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+const STATUS = { live: ['live', 'працює'], paused: ['paused', 'пауза'], before: ['before', 'ще не почалась'], after: ['after', 'завершена'] };
+
+function shell(){
+  const app = $('app'); app.textContent = '';
+  const chk = h('input', { type: 'checkbox', id: 'admTog', onchange: e => { showAdm = e.target.checked; lsSet(LS_ADM, showAdm ? '1' : '0'); rerender(); } });
+  chk.checked = showAdm;
+  add(app, [
+    h('div', { class: 'top' },
+      h('h1', null, 'Рулетка Миколая ', h('span', null, '· адмінка')),
+      h('span', { id: 'pill', class: 'pill after' }, h('i'), h('span', null, '…')),
+      h('div', { class: 'bar' },
+        h('span', { class: 'upd' }, h('span', { id: 'upd' }, 'завантажую…'), h('button', { class: 'lnk', onclick: () => load(true) }, '↻ оновити')),
+        h('label', { class: 'tog' }, chk, 'показати і мої тестові')
+      )
+    ),
+    h('div', { class: 'alert', id: 'alert' }),
+    h('div', { class: 'cds', id: 'cds' }),
+    h('div', { class: 'fade', id: 'content', style: 'display:none' },
+      h('div', { class: 'tiles', id: 'tiles' }),
+      h('div', { class: 'money', id: 'money' }),
+      h('div', { class: 'grid g2', style: 'margin-bottom:12px' },
+        h('section', { class: 'card', id: 'funnel' }),
+        h('section', { class: 'card', id: 'timeline' })
+      ),
+      h('div', { class: 'grid g3', style: 'margin-bottom:12px' },
+        h('section', { class: 'card', id: 'prizes' }),
+        h('section', { class: 'card', id: 'refs' })
+      ),
+      h('div', { class: 'grid g4', style: 'margin-bottom:12px' },
+        h('section', { class: 'card', id: 'feedSpins' }),
+        h('section', { class: 'card', id: 'feedOrders' }),
+        h('section', { class: 'card', id: 'lookup' })
+      ),
+      h('section', { class: 'card', id: 'players' })
+    ),
+    h('div', { class: 'foot', id: 'foot' })
+  ]);
+  buildLookup(); buildPlayersShell();
+}
+
+function changeKey(){ lsSet(LS_KEY, null); history.replaceState(null, '', location.pathname + location.search); location.reload(); }
+function rerender(){
+  if (!DATA) return;
+  $('content').style.display = '';
+  V = derive(DATA, showAdm);
+  renderStatus(); renderTiles(); renderFunnel(); renderTimeline(); renderPrizes(); renderRefs(); renderFeeds(); renderPlayers(); renderLookup();
+  const f = $('foot'); f.textContent = '';
+  add(f, [MOCK ? 'Демо-дані (?mock). ' : '', 'Час — київський. Тестові спіни адмінів ', showAdm ? 'включені' : 'не враховані', '. ',
+    h('a', { href: '#', onclick: e => { e.preventDefault(); changeKey(); } }, 'Змінити ключ')]);
+}
+
+/* ---------- header + countdown ---------- */
+function renderStatus(){
+  const st = STATUS[DATA.status] || ['after', DATA.status || '—'];
+  const pill = $('pill'); pill.className = 'pill ' + st[0]; pill.lastChild.textContent = st[1];
+  tick();
+}
+function dur(t){
+  if (t <= 0) return null;
+  const s = Math.floor(t / 1000), d = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60;
+  return d > 0 ? [d, 'д', pad(hh) + ':' + pad(mm) + ':' + pad(ss)] : [null, null, pad(hh) + ':' + pad(mm) + ':' + pad(ss)];
+}
+function cdTile(label, target, sub, doneText, hot){
+  const left = dur(target - nowMs());
+  return h('div', { class: 'cd' + (hot && left && target - nowMs() < 6 * 3600e3 ? ' hot' : '') },
+    h('div', { class: 'l' }, label),
+    h('div', { class: 'v' }, left ? (left[0] != null ? [left[0], h('small', null, left[1]), left[2]] : left[2]) : h('span', { style: 'color:var(--ink2)' }, doneText)),
+    h('div', { class: 's' }, sub));
+}
+function tick(){
+  if (!DATA) return;
+  const el = $('cds'); if (!el) return;
+  const endSpin = dateEnd(DATA.end), endCode = dateEnd(DATA.code_end || DATA.end), start = dateStart(DATA.start);
+  el.textContent = '';
+  if (DATA.status === 'before' && nowMs() < start)
+    add(el, [cdTile('До старту', start, 'старт ' + fDay(DATA.start) + ', 00:00', 'вже почалась'), cdTile('Коди діють до', endCode, 'до ' + fDay(DATA.code_end) + ' включно', 'термін вийшов')]);
+  else
+    add(el, [cdTile('Крутити можна ще', endSpin, 'до ' + fDay(DATA.end) + ', 23:59', 'крутіння завершено', true), cdTile('Коди діють ще', endCode, 'до ' + fDay(DATA.code_end || DATA.end) + ', 23:59', 'термін кодів вийшов', true)]);
+}
+
+/* ---------- KPI tiles ---------- */
+function tile(label, value, sub, cls){ return h('div', { class: 'tile' + (cls ? ' ' + cls : '') }, h('div', { class: 'l' }, label), h('div', { class: 'v' }, value), sub ? h('div', { class: 's' }, sub) : null); }
+function renderTiles(){
+  const t = $('tiles'); t.textContent = '';
+  const n = V.nPlayers, avg = V.nSpun ? V.spins.length / V.nSpun : 0;
+  add(t, [
+    tile('Гравців', fInt(n), 'відкрили рулетку', 'acc'),
+    tile('Підтвердили 18+', fInt(V.nAge), fPct(V.nAge, n) + ' від гравців'),
+    tile('Сказали «мені немає 18»', fInt(V.nAgeNo), fPct(V.nAgeNo, n) + ' від гравців'),
+    tile('Не підтвердили', fInt(V.nClosed), 'відкрили й закрили'),
+    tile('Крутили хоч раз', fInt(V.nSpun), fPct(V.nSpun, n) + ' від гравців'),
+    tile('Всього спінів', fInt(V.spins.length), V.realSpins !== V.spins.length ? 'без тестових: ' + fInt(V.realSpins) : 'усі прокрутки'),
+    tile('Спінів на гравця', avg ? avg.toFixed(1).replace('.', ',') : '—', 'серед тих, хто крутив'),
+    tile('Прийшли від друзів', fInt(V.nRef), fPct(V.nRef, n) + ' від гравців'),
+    tile('Натиснули «Замовити»', fInt(V.orderers.size), fInt(V.orderLog.length) + ' ' + plural(V.orderLog.length, 'натискання', 'натискання', 'натискань') + ' всього'),
+    tile('Видано призів', fInt(V.used.length), 'з ' + fInt(V.spins.length) + ' виграних · ' + fPct(V.used.length, V.spins.length)),
+  ]);
+  const m = $('money'); m.textContent = '';
+  const avgCheck = V.withSum ? V.revenue / V.withSum : 0;
+  add(m, [
+    tile('Виручка з призами', fMoney(V.revenue), 'сума замовлень, де видали приз' + (V.used.length > V.withSum ? ' · у ' + fInt(V.used.length - V.withSum) + ' без суми' : '')),
+    tile('Середній чек', V.withSum ? fMoney(avgCheck) : '—', V.withSum ? 'по ' + fInt(V.withSum) + ' ' + plural(V.withSum, 'замовленню', 'замовленнях', 'замовленнях') + ' з сумою' : 'ще немає сум замовлень'),
+    tile('Витрати на акцію', fMoney(V.giftCost + V.discCost), 'подарунки ' + fMoney(V.giftCost) + ' · знижки ' + fMoney(V.discCost)),
+  ]);
+  add(m, h('div', { class: 'note', style: 'grid-column:1/-1;margin-top:-2px' }, 'Виручка — це гроші за замовлення, а не прибуток. Витрати — закупка виданих подарунків плюс сума знижок (для −10 %/−15 %: якщо суму замовлення не вписали, береться орієнтовна вартість). Тільки видані призи.'));
+}
+
+/* ---------- funnel ---------- */
+function renderFunnel(){
+  const el = $('funnel'); el.textContent = '';
+  add(el, [h('h2', null, 'Воронка'), h('div', { class: 'sub' }, 'Скільки людей дійшло до кожного кроку')]);
+  const st = [
+    ['Відкрили', V.nPlayers], ['Підтвердили 18+', V.nAge], ['Крутили', V.nSpun],
+    ['Натиснули «Замовити»', V.orderers.size], ['Отримали приз', V.gotPrize.size]
+  ];
+  if (!V.nPlayers){ add(el, h('div', { class: 'empty' }, 'Поки ніхто не відкрив рулетку')); return; }
+  const fn = h('div', { class: 'fn' }); const max = st[0][1] || 1;
+  st.forEach(([label, v], i) => {
+    const prev = i ? st[i - 1][1] : null;
+    add(fn, h('div', { class: 'row' },
+      h('div', { class: 't' }, h('span', null, label), h('b', null, fInt(v))),
+      h('div', { class: 'trk', title: label + ': ' + v }, v ? h('div', { class: 'fill', style: 'width:' + (v / max * 100) + '%' }) : null),
+      i ? h('div', { class: 'pc' }, h('b', null, fPct(v, prev)), ' від попереднього кроку · ', fPct(v, max), ' від усіх') : null));
+  });
+  add(el, fn);
+}
+
+/* ---------- timeline (two small multiples, one shared X) ---------- */
+let tlBuckets = null;
+function renderTimeline(){
+  const el = $('timeline'); el.textContent = '';
+  add(el, [h('h2', null, 'Активність по годинах'), h('div', { class: 'sub' }, 'Спіни і нові гравці, київський час. Наведи або торкнись, щоб побачити цифри.')]);
+  const evS = V.spins.map(sp => ms(sp.created_at)), evP = V.players.map(p => ms(p.created_at)).filter(isFinite);
+  const all = evS.concat(evP);
+  const startW = Date.UTC(...String(DATA.start).split('-').map((v, i) => i === 1 ? +v - 1 : +v));
+  const endW = Date.UTC(...String(DATA.end).split('-').map((v, i) => i === 1 ? +v - 1 : +v)) + 86400e3;
+  const nowW = wall(nowMs());
+  let first = all.length ? Math.min(...all.map(wall)) : startW;
+  let t0 = Math.floor(Math.min(first, Math.max(startW, Math.min(nowW, endW - 1))) / 86400e3) * 86400e3;
+  let lastEv = all.length ? Math.max(...all.map(wall)) : t0;
+  let t1 = Math.ceil((Math.max(lastEv + 1, Math.min(nowW, endW - 1)) ) / 86400e3) * 86400e3;
+  if (t1 <= t0) t1 = t0 + 86400e3;
+  if ((t1 - t0) / 86400e3 > 6) t0 = t1 - 6 * 86400e3; // safety
+  tlBuckets = { t0, t1, evS: evS.map(wall), evP: evP.map(wall) };
+  const box = h('div', { class: 'tl', id: 'tlbox' });
+  add(el, [h('div', { class: 'lg' }, h('span', null, h('i', { style: 'background:var(--red)' }), 'спіни'), h('span', null, h('i', { style: 'background:var(--blue)' }), 'нові гравці')), box, h('div', { class: 'days', id: 'tldays' })]);
+  drawTimeline();
+}
+function niceMax(v){ if (v <= 4) return 4; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
+function drawTimeline(){
+  const box = $('tlbox'); if (!box || !tlBuckets) return;
+  box.textContent = '';
+  const W = Math.max(280, box.clientWidth || 600);
+  const { t0, t1, evS, evP } = tlBuckets;
+  const hours = Math.round((t1 - t0) / 3600e3);
+  const L = 30, R = 6, pw = W - L - R;
+  let step = 1; while (pw / (hours / step) < 6 && step < 6) step = step === 1 ? 2 : step === 2 ? 3 : 6;
+  const n = Math.ceil(hours / step), slot = pw / n, B = 3600e3 * step;
+  const sp = new Array(n).fill(0), pl = new Array(n).fill(0);
+  evS.forEach(t => { const i = Math.floor((t - t0) / B); if (i >= 0 && i < n) sp[i]++; });
+  evP.forEach(t => { const i = Math.floor((t - t0) / B); if (i >= 0 && i < n) pl[i]++; });
+  const A = { top: 22, h: 120 }, Bp = { top: 22 + 120 + 40, h: 70 };
+  const Ht = Bp.top + Bp.h + 40;
+  const svg = s('svg', { viewBox: `0 0 ${W} ${Ht}`, width: W, height: Ht, tabindex: 0, role: 'img', 'aria-label': 'Спіни та нові гравці по годинах' });
+  const bw = Math.min(24, Math.max(1, slot - 2));
+  const panel = (P, data, color, title) => {
+    const mx = niceMax(Math.max(1, ...data));
+    const y = v => P.top + P.h - v / mx * P.h;
+    add(svg, s('text', { x: 0, y: P.top - 10, fill: 'var(--ink2)', 'font-size': 12, 'font-weight': 600 }, title + (step > 1 ? ` (за ${step} год)` : ' (за годину)')));
+    [0, mx / 2, mx].forEach(v => {
+      add(svg, s('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: v === 0 ? 'var(--axis)' : 'var(--line)', 'stroke-width': 1, 'shape-rendering': 'crispEdges' }));
+      add(svg, s('text', { x: L - 6, y: y(v) + 4, fill: 'var(--ink3)', 'font-size': 10.5, 'text-anchor': 'end' }, String(Math.round(v * 10) / 10)));
+    });
+    const g = s('g', {}); const bars = [];
+    data.forEach((v, i) => {
+      if (!v){ bars.push(null); return; }
+      const x = L + i * slot + (slot - bw) / 2, yy = y(v), hh = P.top + P.h - yy, r = Math.min(4, bw / 2, hh);
+      const path = s('path', { d: `M${x},${P.top + P.h}V${yy + r}Q${x},${yy} ${x + r},${yy}H${x + bw - r}Q${x + bw},${yy} ${x + bw},${yy + r}V${P.top + P.h}Z`, fill: color });
+      bars.push(path); add(g, path);
+    });
+    add(svg, g);
+    // selective direct label: the peak
+    const pk = Math.max(...data);
+    if (pk > 0){ const i = data.indexOf(pk); const x = L + i * slot + slot / 2; add(svg, s('text', { x: Math.min(Math.max(x, L + 10), W - R - 10), y: y(pk) - 5, fill: 'var(--ink)', 'font-size': 11, 'font-weight': 700, 'text-anchor': 'middle' }, String(pk))); }
+    return bars;
+  };
+  const barsS = panel(A, sp, 'var(--red)', 'Спіни');
+  const barsP = panel(Bp, pl, 'var(--blue)', 'Нові гравці');
+  // day separators + labels
+  const days = (t1 - t0) / 86400e3;
+  for (let d = 0; d < days; d++){
+    const x = L + (d * 24 / step) * slot;
+    if (d > 0) [A, Bp].forEach(P => add(svg, s('line', { x1: x, x2: x, y1: P.top, y2: P.top + P.h, stroke: 'var(--axis)', 'stroke-width': 1, 'shape-rendering': 'crispEdges' })));
+    const dt = new Date(t0 + d * 86400e3);
+    const dayW = 24 / step * slot;
+    add(svg, s('text', { x: x + dayW / 2, y: Ht - 4, fill: 'var(--ink2)', 'font-size': 11.5, 'font-weight': 600, 'text-anchor': 'middle' }, dt.getUTCDate() + ' ' + MON[dt.getUTCMonth()]));
+    if (dayW > 150) [6, 12, 18].forEach(hh => add(svg, s('text', { x: x + hh / step * slot, y: Bp.top + Bp.h + 14, fill: 'var(--ink3)', 'font-size': 10, 'text-anchor': 'middle' }, pad(hh) + ':00')));
+  }
+  // now marker
+  const nowW = wall(nowMs());
+  if (nowW > t0 && nowW < t1){ const x = L + (nowW - t0) / B * slot; [A, Bp].forEach(P => add(svg, s('line', { x1: x, x2: x, y1: P.top - 2, y2: P.top + P.h, stroke: 'var(--ink3)', 'stroke-width': 1 }))); const nearR = x > W - R - 40; add(svg, s('text', { x: nearR ? x - 3 : x + 3, y: A.top - 1, fill: 'var(--ink3)', 'font-size': 10, 'text-anchor': nearR ? 'end' : 'start' }, 'зараз')); }
+  // hover layer
+  const cross = s('line', { x1: 0, x2: 0, y1: A.top - 4, y2: Bp.top + Bp.h, stroke: 'var(--ink2)', 'stroke-width': 1, opacity: 0, 'pointer-events': 'none' });
+  add(svg, cross);
+  const hit = s('rect', { x: L, y: 0, width: pw, height: Bp.top + Bp.h, fill: 'transparent' });
+  add(svg, hit);
+  const tip = h('div', { class: 'tip' });
+  add(box, [svg, tip]);
+  let cur = -1;
+  const show = i => {
+    if (i < 0 || i >= n){ hide(); return; }
+    if (cur >= 0){ [barsS[cur], barsP[cur]].forEach(b => b && b.setAttribute('opacity', 1)); }
+    cur = i; [barsS[i], barsP[i]].forEach(b => b && b.setAttribute('opacity', .75));
+    const cx = L + i * slot + slot / 2; cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('opacity', .6);
+    const a = new Date(t0 + i * B), b = new Date(t0 + (i + 1) * B);
+    tip.textContent = '';
+    add(tip, [h('div', { class: 'h' }, a.getUTCDate() + ' ' + MON[a.getUTCMonth()] + ' · ' + pad(a.getUTCHours()) + ':00–' + pad(b.getUTCHours()) + ':00'),
+      h('div', { class: 'r' }, h('i', { style: 'background:var(--red)' }), h('b', null, sp[i]), h('span', null, plural(sp[i], 'спін', 'спіни', 'спінів'))),
+      h('div', { class: 'r' }, h('i', { style: 'background:var(--blue)' }), h('b', null, pl[i]), h('span', null, plural(pl[i], 'новий гравець', 'нові гравці', 'нових гравців')))]);
+    tip.classList.add('on');
+    const tw = tip.offsetWidth || 160, bxW = box.clientWidth, sc = bxW / W;
+    let left = cx * sc + 12; if (left + tw > bxW) left = cx * sc - tw - 12; if (left < 0) left = 0;
+    tip.style.left = left + 'px'; tip.style.top = (A.top + 8) + 'px';
+  };
+  const hide = () => { if (cur >= 0) [barsS[cur], barsP[cur]].forEach(b => b && b.setAttribute('opacity', 1)); cur = -1; cross.setAttribute('opacity', 0); tip.classList.remove('on'); };
+  const fromEvt = e => { const r = svg.getBoundingClientRect(); const x = (e.clientX - r.left) * W / r.width; return Math.floor((x - L) / slot); };
+  svg.addEventListener('pointermove', e => show(fromEvt(e)));
+  svg.addEventListener('pointerdown', e => show(fromEvt(e)));
+  svg.addEventListener('pointerleave', hide);
+  svg.addEventListener('blur', hide);
+  svg.addEventListener('keydown', e => { if (e.key === 'ArrowRight'){ show(Math.min(n - 1, cur + 1)); e.preventDefault(); } if (e.key === 'ArrowLeft'){ show(Math.max(0, cur < 0 ? n - 1 : cur - 1)); e.preventDefault(); } });
+  svg.addEventListener('focus', () => { let i = sp.lastIndexOf(Math.max(...sp)); show(i); });
+  // table-ish fallback: totals by day
+  const dEl = $('tldays'); dEl.textContent = '';
+  for (let d = 0; d < days; d++){
+    const a = t0 + d * 86400e3, b = a + 86400e3;
+    const cs = evS.filter(t => t >= a && t < b).length, cp = evP.filter(t => t >= a && t < b).length;
+    const dt = new Date(a);
+    add(dEl, h('span', null, h('b', null, dt.getUTCDate() + ' ' + MON[dt.getUTCMonth()]), ': ', fInt(cs), ' ', plural(cs, 'спін', 'спіни', 'спінів'), ' · ', fInt(cp), ' ', plural(cp, 'новий', 'нових', 'нових')));
+  }
+}
+
+/* ---------- prizes ---------- */
+function gateInfo(key){
+  const g = DATA.gates && DATA.gates[key]; if (!g) return null;
+  const won = +g.won || 0, max = +g.max || 0;
+  let txt, cls;
+  if (won >= max){ txt = 'ліміт вичерпано'; cls = 'done'; }
+  else if (g.open){ txt = 'зараз може випасти'; cls = 'open'; }
+  else { txt = 'наступний після ' + fInt(g.nextAt) + '-го спіну (зараз ' + fInt(V.realSpins) + ')'; cls = ''; }
+  return { line: won + ' з ' + max + ' · ' + txt + (g.step ? ' · один на ' + g.step + ' спінів' : ''), cls };
+}
+function renderPrizes(){
+  const el = $('prizes'); el.textContent = '';
+  add(el, [h('h2', null, 'Призи'), h('div', { class: 'sub' }, 'Скільки випало, скільки вже видали і скільки це коштує по закупці')]);
+  const prizes = DATA.prizes || [];
+  if (!prizes.length){ add(el, h('div', { class: 'empty' }, 'Немає списку призів')); return; }
+  const total = V.spins.length;
+  const isGated = p => p.gated || (DATA.gates && DATA.gates[p.key]);
+  const reg = prizes.filter(p => !isGated(p)).sort((a, b) => V.byPrize[b.key].dropped - V.byPrize[a.key].dropped);
+  const pods = prizes.filter(isGated).sort((a, b) => (b.key === 'x6') - (a.key === 'x6') || (+b.cost || 0) - (+a.cost || 0));
+  const tb = h('tbody');
+  const row = p => {
+    const b = V.byPrize[p.key], gi = isGated(p) ? gateInfo(p.key) : null, sup = p.key === 'x6';
+    const w = total ? b.dropped / total * 100 : 0;
+    return h('tr', { class: sup ? 'super' : '' },
+      h('td', null, h('div', { class: 'nm' }, h('span', { class: 'em' }, p.emoji || '🎁'),
+        h('div', null, h('b', null, p.short || p.title || p.key, sup ? h('span', { class: 'tag gold' }, 'СУПЕРПРИЗ') : null),
+          gi ? h('div', { class: 'gate ' + gi.cls }, gi.line) : null))),
+      h('td', { class: 'r' }, b.dropped ? h('b', null, fInt(b.dropped)) : h('span', { class: 'muted' }, '0')),
+      h('td', { class: 'r' }, h('div', { class: 'pct' }, h('span', null, total ? fPct(b.dropped, total) : '—'), h('span', { class: 'tk' }, w ? h('i', { style: 'width:' + Math.max(w, 2) + '%' }) : null))),
+      h('td', { class: 'r' }, b.given ? fInt(b.given) : h('span', { class: 'muted' }, '0')),
+      h('td', { class: 'r' }, b.costDropped ? fMoney(b.costDropped) : h('span', { class: 'muted' }, '—')),
+      h('td', { class: 'r' }, b.costGiven ? fMoney(b.costGiven) : h('span', { class: 'muted' }, '—')));
+  };
+  reg.forEach(p => add(tb, row(p)));
+  if (pods.length){ add(tb, h('tr', { class: 'grp' }, h('td', { colspan: 6 }, 'Поди — випадають по черзі: один на кожні N спінів, з лімітом на всю акцію'))); pods.forEach(p => add(tb, row(p))); }
+  let sd = 0, sg = 0, cd = 0, cg = 0; Object.values(V.byPrize).forEach(b => { sd += b.dropped; sg += b.given; cd += b.costDropped; cg += b.costGiven; });
+  add(el, h('div', { class: 'tw' }, h('table', { class: 'pz' },
+    h('thead', null, h('tr', null, h('th', null, 'Приз'), h('th', { class: 'r' }, 'Випало'), h('th', { class: 'r' }, '% спінів'), h('th', { class: 'r' }, 'Видано'), h('th', { class: 'r' }, 'Закупка', h('br'), 'випалих'), h('th', { class: 'r' }, 'Закупка', h('br'), 'виданих'))),
+    tb,
+    h('tfoot', null, h('tr', null, h('td', null, 'Разом'), h('td', { class: 'r' }, fInt(sd)), h('td', { class: 'r' }, sd ? '100 %' : '—'), h('td', { class: 'r' }, fInt(sg)), h('td', { class: 'r' }, fMoney(cd)), h('td', { class: 'r' }, fMoney(cg)))))));
+  add(el, h('div', { class: 'note', style: 'margin-top:10px' }, '«Закупка випалих» — скільки коштувало б, якби всі забрали свої призи. Для знижок −10 %/−15 % без суми замовлення береться орієнтовна вартість.'));
+}
+
+/* ---------- referrals ---------- */
+const uLink = u => u ? h('a', { href: 'https://t.me/' + encodeURIComponent(u), target: '_blank', rel: 'noopener' }, '@' + u) : null;
+function renderRefs(){
+  const el = $('refs'); el.textContent = '';
+  add(el, [h('h2', null, 'Хто привів друзів'), h('div', { class: 'sub' }, 'Топ запрошувачів і кого саме вони привели')]);
+  if (!V.refTop.length){ add(el, h('div', { class: 'empty' }, 'Поки ніхто не прийшов за запрошенням')); return; }
+  const box = h('div', { class: 'refs' });
+  V.refTop.slice(0, 12).forEach((r, i) => {
+    const p = r.p;
+    add(box, h('div', { class: 'ref' },
+      h('div', { class: 'n' }, i + 1),
+      h('div', { class: 'who' }, h('b', null, p ? (p.first_name || 'id ' + r.id) : 'id ' + r.id), p ? uLink(p.username) : null),
+      h('div', { class: 'cnt' }, fInt(r.list.length), h('small', null, plural(r.list.length, 'друг', 'друзі', 'друзів'))),
+      h('div', { class: 'list' }, r.list.map(x => (x.first_name || 'id ' + x.tg_id) + (x.username ? ' (@' + x.username + ')' : '')).join(', '))));
+  });
+  add(el, box);
+  if (V.refTop.length > 12) add(el, h('div', { class: 'note', style: 'margin-top:8px' }, 'Ще ' + (V.refTop.length - 12) + ' — в таблиці гравців, колонка «від кого»'));
+}
+
+/* ---------- live feeds ---------- */
+function renderFeeds(){
+  const a = $('feedSpins'); a.textContent = '';
+  add(a, [h('h2', null, 'Останні спіни'), h('div', { class: 'sub' }, '30 останніх прокруток')]);
+  const last = V.spins.slice(-30).reverse();
+  if (!last.length) add(a, h('div', { class: 'empty' }, 'Ще ніхто не крутив'));
+  else {
+    const f = h('div', { class: 'feed feedscroll' });
+    last.forEach(sp => { const p = V.P[sp.prize_key] || {}; const pod = p.gated || (DATA.gates && DATA.gates[sp.prize_key]);
+      add(f, h('div', { class: 'fi' + (sp.prize_key === 'x6' ? ' gold' : pod ? ' pod' : '') }, h('span', { class: 't' }, fShort(sp.created_at)), h('span', { class: 'w' }, pname(V, sp.tg_id)), h('span', { class: 'p' }, (p.emoji || '') + ' ' + (p.short || sp.prize_key)))); });
+    add(a, f);
+  }
+  const b = $('feedOrders'); b.textContent = '';
+  add(b, [h('h2', null, 'Натискання «Замовити»'), h('div', { class: 'sub' }, 'Хто з яким кодом пішов замовляти')]);
+  const ol = V.orderLog.slice(-30).reverse();
+  if (!ol.length) add(b, h('div', { class: 'empty' }, 'Ще ніхто не натискав «Замовити»'));
+  else {
+    const codeMap = {}; (DATA.spins || []).forEach(sp => codeMap[String(sp.code).toUpperCase()] = sp);
+    const f = h('div', { class: 'feed feedscroll' });
+    ol.forEach(l => { const code = l.data && l.data.code ? String(l.data.code) : ''; const sp = codeMap[code.toUpperCase()]; const p = sp ? V.P[sp.prize_key] || {} : null;
+      add(f, h('div', { class: 'fi' }, h('span', { class: 't' }, fShort(l.created_at)), h('span', { class: 'w' }, pname(V, l.actor), code ? h('small', null, code) : null),
+        h('span', { class: 'p' }, p ? (p.emoji || '') + ' ' + (p.short || '') : '', sp && sp.used_at ? ' ✔' : ''))); });
+    add(b, f);
+  }
+}
+
+/* ---------- code lookup ---------- */
+function buildLookup(){
+  const el = $('lookup'); el.textContent = '';
+  const inp = h('input', { class: 'inp', placeholder: 'MYK-XXXX', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'aria-label': 'Код' });
+  inp.value = lookup;
+  inp.addEventListener('input', () => { lookup = inp.value; renderLookup(); });
+  add(el, [h('h2', null, 'Перевірити код'), h('div', { class: 'sub' }, 'Впиши код клієнта — покажу, чий він і чи вже виданий'), h('div', { class: 'lk' }, inp), h('div', { class: 'lkres', id: 'lkres' })]);
+}
+function renderLookup(){
+  const r = $('lkres'); if (!r || !DATA) return; r.textContent = '';
+  let q = lookup.trim().toUpperCase().replace(/\s+/g, '');
+  if (!q) { add(r, h('div', { class: 'muted', style: 'font-size:12.5px' }, 'Можна і без «MYK-», лише 4 символи.')); return; }
+  if (!q.includes('-') && q.length <= 5) q = 'MYK-' + q.replace(/^MYK/, '');
+  const sp = (DATA.spins || []).find(x => String(x.code).toUpperCase() === q);
+  if (!sp){ add(r, h('div', { class: 'muted' }, q.length >= 8 ? 'Такого коду немає' : 'Друкуй далі…')); return; }
+  const p = V.P[sp.prize_key] || {}, pl = V.pById[String(sp.tg_id)] || {}, isAdm = V.adm.has(String(sp.tg_id));
+  const expired = nowMs() > dateEnd(DATA.code_end || DATA.end);
+  const clicked = (DATA.log || []).some(l => l.action === 'order' && String(parseData(l.data).code || '').toUpperCase() === q);
+  const n = noteSum(sp);
+  const status = sp.used_at ? h('span', { class: 'ok' }, '✔ Видано ' + fDT(sp.used_at) + (n ? ' · замовлення ' + fMoney(n) : ''))
+    : expired ? h('span', { class: 'no' }, 'Прострочений (діяв до ' + fDay(DATA.code_end) + ')')
+    : h('span', { style: 'color:var(--warn);font-weight:700' }, 'Ще не видано · діє до ' + fDay(DATA.code_end || DATA.end) + ' включно');
+  add(r, [
+    h('div', { class: 'big' }, (p.emoji || '') + ' ' + (p.short || p.title || sp.prize_key), sp.prize_key === 'x6' ? h('span', { class: 'tag gold' }, 'СУПЕРПРИЗ') : null, isAdm ? h('span', { class: 'tag gray' }, 'тестовий') : null),
+    h('div', { class: 'rw' }, h('span', null, 'Статус'), status),
+    h('div', { class: 'rw' }, h('span', null, 'Власник'), h('b', null, pl.first_name || ('id ' + sp.tg_id), ' ', pl.username ? uLink(pl.username) : '')),
+    h('div', { class: 'rw' }, h('span', null, 'Telegram id'), String(sp.tg_id)),
+    h('div', { class: 'rw' }, h('span', null, 'Виграв'), fDT(sp.created_at)),
+    h('div', { class: 'rw' }, h('span', null, 'Натискав «Замовити»'), clicked ? 'так' : 'ні'),
+    sp.used_note && !n ? h('div', { class: 'rw' }, h('span', null, 'Нотатка'), String(sp.used_note)) : null,
+  ]);
+}
+
+/* ---------- players table ---------- */
+const COLS = [
+  ['name', 'Ім\'я', ''], ['username', '@нік', ''], ['id', 'id', 'r'], ['created', 'Коли прийшов', ''], ['age', '18+', ''],
+  ['spins', 'Спіни', 'r'], ['friends', 'Друзів', 'r'], ['ref', 'Від кого', ''], ['prizes', 'Призи', ''], ['sum', 'Сума замовлень', 'r']
+];
+function buildPlayersShell(){
+  const el = $('players'); el.textContent = '';
+  const inp = h('input', { class: 'inp', type: 'search', placeholder: 'Пошук: ім\'я, @нік або id', autocomplete: 'off', 'aria-label': 'Пошук гравця' });
+  inp.value = query;
+  inp.addEventListener('input', () => { query = inp.value; renderPlayers(); });
+  add(el, [h('h2', null, 'Гравці'), h('div', { class: 'sub' }, 'Натисни на рядок — побачиш його спіни й коди. Натисни на заголовок колонки — сортування.'),
+    h('div', { class: 'ptools' }, inp, h('span', { class: 'cnt', id: 'pcnt' })),
+    h('div', { class: 'tw' }, h('table', { class: 'pl' }, h('thead', { id: 'phead' }), h('tbody', { id: 'pbody' })))]);
+}
+function playerRow(p){
+  const id = String(p.tg_id), sps = V.spinBy[id] || [];
+  const sum = sps.reduce((a, sp) => a + (sp.used_at ? noteSum(sp) || 0 : 0), 0);
+  const ref = p.ref_by != null && p.ref_by !== '' ? String(p.ref_by) : null;
+  return { p, id, sps, sum, ref,
+    k: { name: (p.first_name || '').toLowerCase(), username: (p.username || '~').toLowerCase(), id: +p.tg_id, created: ms(p.created_at) || 0,
+      age: p.age_ok_at ? 2 : V.ageNo.has(id) ? 0 : 1, spins: (+p.spins_used || 0) * 1000 + (+p.spins_total || 0), friends: +p.friends || 0,
+      ref: ref ? pname(V, ref).toLowerCase() : '~', prizes: sps.length, sum } };
+}
+function renderPlayers(){
+  const head = $('phead'), body = $('pbody'); if (!head || !V) return;
+  head.textContent = ''; body.textContent = '';
+  add(head, h('tr', null, COLS.map(([k, label, al], i) => h('th', { class: (al ? al + ' ' : '') + (i === 0 ? 'stk ' : '') + (sortKey === k ? 'on' : ''), onclick: () => { if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = (k === 'name' || k === 'username' || k === 'ref') ? 1 : -1; } renderPlayers(); } },
+    label, sortKey === k ? h('span', { class: 'ar' }, sortDir > 0 ? '↑' : '↓') : null))));
+  const q = query.trim().toLowerCase().replace(/^@/, '');
+  let rows = V.players.map(playerRow);
+  if (q) rows = rows.filter(r => (r.p.first_name || '').toLowerCase().includes(q) || (r.p.username || '').toLowerCase().includes(q) || r.id.includes(q));
+  rows.sort((a, b) => { const x = a.k[sortKey], y = b.k[sortKey]; return (x < y ? -1 : x > y ? 1 : 0) * sortDir || b.k.created - a.k.created; });
+  $('pcnt').textContent = q ? fInt(rows.length) + ' з ' + fInt(V.players.length) : fInt(V.players.length) + ' ' + plural(V.players.length, 'гравець', 'гравці', 'гравців');
+  if (!rows.length){ add(body, h('tr', null, h('td', { colspan: COLS.length, class: 'empty' }, q ? 'Нікого не знайдено' : 'Поки немає гравців'))); return; }
+  const frag = document.createDocumentFragment();
+  const more = rows.length - pLimit;
+  rows.slice(0, pLimit).forEach(r => {
+    const p = r.p, open = opened.has(r.id), adm = V.adm.has(r.id);
+    const tr = h('tr', { class: 'p' + (open ? ' open' : ''), onclick: e => { if (e.target.closest('a')) return; open ? opened.delete(r.id) : opened.add(r.id); renderPlayers(); } },
+      h('td', { class: 'stk', title: p.first_name || '' }, p.first_name || h('span', { class: 'muted' }, 'без імені'), adm ? h('span', { class: 'tag gray' }, 'адмін') : null, p.blocked ? h('span', { class: 'tag red' }, 'блок') : null),
+      h('td', null, p.username ? h('a', { class: 'u', href: 'https://t.me/' + encodeURIComponent(p.username), target: '_blank', rel: 'noopener' }, '@' + p.username) : h('span', { class: 'muted' }, '—')),
+      h('td', { class: 'r muted' }, r.id),
+      h('td', null, fDT(p.created_at)),
+      h('td', null, p.age_ok_at ? h('span', { class: 'ok' }, '✓') : V.ageNo.has(r.id) ? h('span', { class: 'no', title: 'натиснув «мені немає 18»' }, '✗ <18') : h('span', { class: 'muted', title: 'не підтвердив' }, '—')),
+      h('td', { class: 'r' }, (+p.spins_used || 0) + ' / ' + (+p.spins_total || 0)),
+      h('td', { class: 'r' }, +p.friends ? fInt(p.friends) : h('span', { class: 'muted' }, '0')),
+      h('td', null, r.ref ? pname(V, r.ref) : h('span', { class: 'muted' }, '—')),
+      h('td', { class: 'pr' }, r.sps.length ? r.sps.map(sp => { const pz = V.P[sp.prize_key] || {}; return h('span', { title: (pz.short || sp.prize_key) + (sp.used_at ? ' — видано' : '') }, (pz.emoji || '🎁') + (sp.used_at ? '✔' : '')); }) : h('span', { class: 'muted' }, '—')),
+      h('td', { class: 'r' }, r.sum ? fMoney(r.sum) : h('span', { class: 'muted' }, '—')));
+    frag.append(tr);
+    if (open) frag.append(detailRow(r));
+  });
+  if (more > 0) frag.append(h('tr', null, h('td', { colspan: COLS.length, style: 'text-align:center;padding:14px' }, h('button', { class: 'btn', onclick: e => { e.stopPropagation(); pLimit += 100; renderPlayers(); } }, 'Показати ще ' + Math.min(more, 100) + ' з ' + more))));
+  body.append(frag);
+}
+function detailRow(r){
+  const p = r.p;
+  const clicks = V.orderLog.filter(l => String(l.actor) === r.id).length;
+  const brought = V.players.filter(x => String(x.ref_by) === r.id);
+  const meta = h('div', { class: 'meta' },
+    h('span', null, 'Останній раз заходив: ', fDT(p.last_seen)),
+    h('span', null, '18+: ', p.age_ok_at ? 'підтвердив ' + fDT(p.age_ok_at) : V.ageNo.has(r.id) ? 'натиснув «мені немає 18»' : 'не підтвердив'),
+    h('span', null, '«Замовити»: ', clicks ? clicks + ' ' + plural(clicks, 'раз', 'рази', 'разів') : 'не натискав'),
+    brought.length ? h('span', null, 'Привів: ', brought.map(x => x.first_name || x.tg_id).join(', ')) : null,
+    p.blocked ? h('span', { class: 'no' }, 'Заблокований') : null);
+  const list = h('div', { class: 'sp' });
+  if (!r.sps.length) add(list, h('span', { class: 'muted', style: 'grid-column:1/-1' }, 'Ще не крутив'));
+  r.sps.slice().reverse().forEach(sp => {
+    const pz = V.P[sp.prize_key] || {}, n = noteSum(sp);
+    add(list, [h('span', { class: 'muted' }, fDT(sp.created_at)), h('span', { class: 'c' }, sp.code), h('span', null, (pz.emoji || '') + ' ' + (pz.short || sp.prize_key)),
+      h('span', { class: 'st' }, sp.used_at ? h('span', { class: 'ok', style: 'font-weight:600' }, '✔ видано ' + fDT(sp.used_at) + (n ? ' · ' + fMoney(n) : sp.used_note ? ' · ' + sp.used_note : '')) : 'не видано')]);
+  });
+  return h('tr', { class: 'det' }, h('td', { colspan: COLS.length }, h('div', { class: 'inner' }, meta, list)));
+}
+
+/* =====================================================================
+   LOAD
+   ===================================================================== */
+function setAlert(msg, info, keyBtn){ const a = $('alert'); if (!a) return; a.textContent = msg || ''; if (keyBtn) add(a, h('button', { class: 'lnk', onclick: changeKey }, 'Змінити ключ')); a.className = 'alert' + (msg ? ' on' : '') + (info ? ' info' : ''); }
+function setUpd(){ const u = $('upd'); if (!u) return; if (!lastOk){ u.textContent = 'завантажую…'; return; } const p = kp(lastOk); u.textContent = 'оновлено о ' + pad(p.h) + ':' + pad(p.mi) + ':' + pad(p.s) + (MOCK ? ' · демо' : ''); }
+
+async function load(manual){
+  if (busy) return; busy = true;
+  document.body.classList.add('loading');
+  try {
+    let d;
+    if (MOCK) d = mockData(MOCK === 'empty');
+    else {
+      const res = await fetch(API + '?k=' + encodeURIComponent(KEY), { cache: 'no-store' });
+      if (res.status === 401 || res.status === 403){ setAlert('Ключ не підходить.', false, true); throw 0; }
+      if (res.status === 404){ setAlert('Сервер з даними ще не готовий (404). Спробую ще раз через 30 секунд.', true); throw 0; }
+      if (!res.ok){ setAlert('Сервер відповів помилкою ' + res.status + '. Спробую ще раз через 30 секунд.'); throw 0; }
+      d = await res.json();
+    }
+    if (d.now) skew = Date.parse(d.now) - Date.now();
+    DATA = d; lastOk = Date.now() + skew;
+    setAlert('');
+    try { rerender(); } catch(err){ console.error(err); setAlert('Помилка показу даних: ' + err.message); }
+  } catch(e){
+    if (e !== 0) setAlert('Немає зв’язку з сервером (' + (e && e.message ? e.message : 'помилка') + '). Показую останні дані, спробую ще раз через 30 секунд.');
+  } finally {
+    busy = false; document.body.classList.remove('loading'); setUpd();
+    clearTimeout(timer); timer = setTimeout(load, REFRESH_MS);
+  }
+}
+
+function keyForm(){
+  const app = $('app'); app.textContent = '';
+  const inp = h('input', { class: 'inp', type: 'password', placeholder: 'Встав ключ сюди', autocomplete: 'off' });
+  const go = () => { const v = inp.value.trim(); if (!v) return; lsSet(LS_KEY, v); KEY = v; start(); };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  add(app, h('div', { class: 'keybox' }, h('h1', null, 'Рулетка Миколая · адмінка'), h('p', null, 'Встав ключ доступу. Він запам’ятається на цьому пристрої, наступного разу вводити не треба.'),
+    h('div', { class: 'lk' }, inp, h('button', { class: 'btn red', onclick: go }, 'Відкрити'))));
+  setTimeout(() => inp.focus(), 50);
+}
+
+function start(){ shell(); load(); }
+
+function init(){
+  const hk = new URLSearchParams(location.hash.slice(1)).get('k');
+  if (hk){ lsSet(LS_KEY, hk); KEY = hk; }
+  else KEY = lsGet(LS_KEY);
+  if (!KEY && !MOCK){ keyForm(); return; }
+  start();
+}
+setInterval(() => { tick(); }, 1000);
+let rsT; let lastW = window.innerWidth;
+window.addEventListener('resize', () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rsT); rsT = setTimeout(drawTimeline, 120); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && DATA && Date.now() + skew - lastOk > REFRESH_MS) load(); });
+
+/* =====================================================================
+   MOCK — реалістичні фейкові дані (?mock=1), ~120 гравців, ~350 спінів
+   ===================================================================== */
+let MOCK_CACHE = null;
+function mockData(empty){
+  if (MOCK_CACHE && MOCK_CACHE.empty === empty) return MOCK_CACHE.d;
+  let seed = 20261206; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const prizes = [
+    { key: 'shot', short: 'Ice/Sour Shot', title: 'Ice Shot або Sour Shot', emoji: '🧊', cost: 14, weight: 150, gated: false },
+    { key: 'p1', short: 'P1 10 мл', title: 'Flavorlab P1 10 мл', emoji: '🍉', cost: 73, weight: 120, gated: false },
+    { key: 'ch10', short: 'Chaser 10 мл', title: 'Chaser 10 мл', emoji: '🍒', cost: 82, weight: 120, gated: false },
+    { key: 'nft', short: 'NFT 10 мл', title: 'Octobar NFT 10 мл', emoji: '🐙', cost: 45, weight: 90, gated: false },
+    { key: 'ch30', short: 'Chaser 30 мл', title: 'Chaser 30 мл', emoji: '🎁', cost: 170, weight: 70, gated: false },
+    { key: 'lux', short: 'FL350 Lux 30 мл', title: 'Flavorlab FL350 Lux 30 мл', emoji: '💎', cost: 130, weight: 60, gated: false },
+    { key: 'lady', short: 'Lady 30 мл', title: 'Flavorlab Lady 30 мл', emoji: '👗', cost: 100, weight: 60, gated: false },
+    { key: 'disc10', short: '−10 %', title: '−10 % на замовлення', emoji: '🔥', cost: 85, weight: 130, gated: false },
+    { key: 'disc15', short: '−15 %', title: '−15 % на замовлення', emoji: '💥', cost: 128, weight: 60, gated: false },
+    { key: 'half30', short: '−30 % на рідину 30 мл', title: '−30 % на одну рідину 30 мл', emoji: '🏷', cost: 80, weight: 80, gated: false },
+    { key: 'upox', short: 'Под Upox Pro', title: 'Под Upox Pro', emoji: '🎮', cost: 300, weight: 0, gated: true },
+    { key: 'vinci', short: 'Под Vinci Q', title: 'Под Voopoo Vinci Q', emoji: '🕹', cost: 250, weight: 0, gated: true },
+    { key: 'xros', short: 'XROS MINI', title: 'Под Vaporesso Xros Mini', emoji: '👑', cost: 350, weight: 0, gated: true },
+    { key: 'x6', short: 'XROS 6 MINI', title: 'Под Vaporesso XROS 6 Mini — суперприз', emoji: '🏆', cost: 900, weight: 0, gated: true },
+  ];
+  const GATE = { xros: [60, 5], upox: [30, 3], vinci: [45, 2], x6: [200, 1] };
+  const admins = [797323538, 6888049401];
+  const nowIso = '2026-12-08T13:40:00Z'; // 8 груд, 15:40 Київ
+  const t0 = Date.parse('2026-12-05T22:00:00Z'), tNow = Date.parse(nowIso);
+  const names = ['Андрій','Максим','Олег','Дмитро','Іван','Влад','Назар','Тарас','Богдан','Юрій','Артем','Роман','Денис','Сергій','Олександр','Микола','Ярослав','Віктор','Павло','Остап','Марко','Ігор','Даня','Костя','Аня','Оля','Катя','Іра','Соня','Марія','Діана','Вікторія','Софія','Настя','Юля'];
+  const players = [], spins = [], log = [];
+  const iso = t => new Date(t).toISOString();
+  // activity by hour (Kyiv): quiet at night, peaks in evening
+  const hw = [1,0.5,0.3,0.2,0.2,0.3,0.6,1,1.6,2,2.2,2.4,2.6,2.5,2.4,2.6,3,3.6,4.2,4.6,4.4,3.6,2.6,1.6];
+  const randTime = (from, to) => { for (let k = 0; k < 200; k++){ const t = from + rnd() * (to - from); const hh = (new Date(t).getUTCHours() + 2) % 24; if (rnd() * 4.6 < hw[hh]) return t; } return from + rnd() * (to - from); };
+  admins.forEach((id, i) => players.push({ tg_id: id, first_name: i ? 'Менеджер' : 'Назар', username: i ? null : 'nazar_admin', created_at: iso(t0 + 3600e3), last_seen: iso(tNow - 600e3), age_ok_at: iso(t0 + 3700e3), spins_used: 0, spins_total: 10, friends: 0, ref_by: null, blocked: false, is_admin: true }));
+  const N = empty ? 0 : 120;
+  for (let i = 0; i < N; i++){
+    const id = 300000000 + Math.floor(rnd() * 6e9);
+    const c = randTime(t0, tNow);
+    const r = rnd();
+    const ageOk = r < 0.86, ageNo = !ageOk && r < 0.92;
+    const real = players.filter(p => !p.is_admin && Date.parse(p.created_at) < c);
+    const ref = real.length > 5 && rnd() < 0.3 ? (rnd() < 0.5 ? pick(real.slice(0, 15)) : pick(real)).tg_id : null;
+    const nm = pick(names);
+    players.push({ tg_id: id, first_name: nm, username: rnd() < 0.7 ? (nm === 'Назар' ? 'naz' : '') + ['vape','smoke','cloud','ice','boss','lviv','drh','x'][Math.floor(rnd()*8)] + '_' + Math.floor(rnd() * 9999) : null,
+      created_at: iso(c), last_seen: iso(Math.min(tNow, c + rnd() * 30 * 3600e3)), age_ok_at: ageOk ? iso(c + 20e3) : null,
+      spins_used: 0, spins_total: 3 + (rnd() < 0.35 ? 1 : 0), friends: 0, ref_by: ref, blocked: rnd() < 0.01, is_admin: false });
+    if (ageNo) log.push({ actor: id, action: 'age_no', data: null, created_at: iso(c + 15e3) });
+  }
+  players.forEach(p => { if (p.ref_by){ const inv = players.find(x => x.tg_id === p.ref_by); inv.friends++; inv.spins_total++; } });
+  // spins
+  const evts = [];
+  players.forEach(p => {
+    if (!p.age_ok_at) return;
+    if (!p.is_admin && rnd() < 0.08) return;
+    const n = p.is_admin ? 8 : Math.max(1, Math.min(p.spins_total, Math.round(p.spins_total * (0.6 + rnd() * 0.5))));
+    let t = Date.parse(p.age_ok_at);
+    let done = 0;
+    for (let k = 0; k < n; k++){ t = k === 0 ? t + 30e3 + rnd() * 120e3 : t + (rnd() < 0.6 ? rnd() * 120e3 : rnd() * 14 * 3600e3); if (t >= tNow) break; evts.push({ p, t }); done++; }
+    p.spins_used = done;
+  });
+  evts.sort((a, b) => a.t - b.t);
+  const won = {}; let real = 0;
+  const reg = prizes.filter(p => !p.gated), regW = reg.reduce((a, p) => a + p.weight, 0);
+  const AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  evts.forEach((e, i) => {
+    const isA = e.p.is_admin; let key = null;
+    if (!isA){
+      real++;
+      for (const k of ['x6', 'xros', 'upox', 'vinci']){ const [st, mx] = GATE[k], w = won[k] || 0; if (w < mx && real >= (w + 1) * st && rnd() < 0.05){ key = k; won[k] = w + 1; break; } }
+    }
+    if (!key){ let r = rnd() * regW; for (const p of reg){ r -= p.weight; if (r < 0){ key = p.key; break; } } }
+    const code = 'MYK-' + Array.from({ length: 4 }, () => AL[Math.floor(rnd() * AL.length)]).join('');
+    const sp = { id: i + 1, tg_id: e.p.tg_id, prize_key: key, code, created_at: iso(e.t), used_at: null, used_note: null };
+    if (!isA && rnd() < 0.45){
+      const tc = e.t + 60e3 + rnd() * 3 * 3600e3;
+      if (tc < tNow) log.push({ actor: e.p.tg_id, action: 'order', data: { code }, created_at: iso(tc) });
+      if (rnd() < 0.7){ const tu = tc + 1800e3 + rnd() * 20 * 3600e3; if (tu < tNow){ sp.used_at = iso(tu); sp.used_note = rnd() < 0.82 ? String(Math.round((350 + rnd() * rnd() * 2400) / 10) * 10) : null; log.push({ actor: admins[1], action: 'use', data: { code }, created_at: sp.used_at }); } }
+    }
+    spins.push(sp);
+  });
+  const gates = {};
+  for (const k in GATE){ const [st, mx] = GATE[k], w = won[k] || 0; gates[k] = { won: w, max: mx, step: st, nextAt: (w + 1) * st, open: w < mx && real + 1 >= (w + 1) * st }; }
+  const d = { now: nowIso, status: 'live', start: '2026-12-06', end: '2026-12-08', code_end: '2026-12-10', admins, prizes, gates, players, spins: spins.reverse(), log };
+  MOCK_CACHE = { empty, d };
+  return d;
+}
+
+init();
+</script>
+</body>
+</html>
