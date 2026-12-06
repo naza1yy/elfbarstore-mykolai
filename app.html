@@ -44,18 +44,31 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
 .btn.gold{background:#fff;color:#111;box-shadow:0 8px 24px rgba(255,255,255,.15)}
 .btn.ghost{background:#111;color:#fff;border:2px solid var(--red);box-shadow:none;font-size:15px;padding:14px}
 .spins{text-align:center;color:var(--grey);font-size:13px;font-weight:700;margin-top:10px}
-.tray{display:none;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;background:#fff;color:#111;border-radius:16px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)}
-.tray.on{display:flex}
-.tray .bag{position:relative;width:40px;height:40px;border-radius:12px;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 40px}
+.tray{display:none;margin-top:12px;padding:10px 0 10px;background:#fff;color:#111;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.tray.on{display:block}
+.tray .th{display:flex;align-items:center;gap:10px;padding:0 12px}
+.tray .bag{position:relative;width:38px;height:38px;border-radius:12px;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:21px;flex:0 0 38px}
 .tray .bag b{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#111;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
-.tray .t{flex:1;font-size:12px;font-weight:700;line-height:1.3;color:#444}.tray .t b{color:#111;font-size:13px}
+.tray .t{flex:1;font-size:11px;font-weight:700;line-height:1.3;color:#6b7280}.tray .t b{color:#111;font-size:14px;font-weight:900}
 .tray.bump .bag{animation:bump .5s cubic-bezier(.2,1.6,.4,1)}
+.pl{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 12px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pl::-webkit-scrollbar{display:none}
+.pc{position:relative;flex:0 0 112px;scroll-snap-align:start;background:#f4f5f8;border-radius:14px;padding:9px 8px 8px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.pc .e{font-size:28px;line-height:1.1}
+.pc .n{font-size:11.5px;font-weight:900;line-height:1.2;margin:4px 0 7px;min-height:28px;display:flex;align-items:center;justify-content:center}
+.pc .x{position:absolute;top:6px;right:6px;background:var(--red);color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:1px 6px}
+.pc .c{width:100%;font:900 11px Montserrat,sans-serif;border:0;color:#fff;background:linear-gradient(180deg,var(--red2),var(--red));border-radius:9px;padding:7px 4px;cursor:pointer;margin-top:auto}
+.pc.used{opacity:.45}.pc.used .c{background:#9ca3af}
+.pc.super{background:#fff6d6;box-shadow:inset 0 0 0 2px #ffd34d}
+.pc.new{animation:newcard 1.1s ease}
+@keyframes newcard{0%{transform:scale(.6);background:#ffe3e6}50%{transform:scale(1.07)}100%{transform:none}}
+.super{margin:10px auto 0;max-width:360px;background:#111;border:2px solid #ffd34d;border-radius:14px;padding:8px 12px;text-align:center;font-size:12.5px;font-weight:800;color:#fff;box-shadow:0 0 24px rgba(255,211,77,.25)}
+.super b{color:#ffd34d;font-weight:900}.super span{display:block;font-size:11px;color:#bbb;font-weight:700;margin-top:2px}
+.resetbtn{display:none;width:100%;margin-top:14px;background:transparent;border:1px dashed #555;color:#aaa;border-radius:12px;padding:10px;font:800 12px Montserrat,sans-serif;cursor:pointer}
 @keyframes bump{40%{transform:scale(1.35) rotate(-8deg)}}
 .fly{position:fixed;z-index:95;font-size:56px;line-height:1;pointer-events:none;transition:transform .75s cubic-bezier(.3,.7,.3,1.05),opacity .75s;will-change:transform}
 .plus{position:fixed;z-index:96;font:900 18px Montserrat,sans-serif;color:#fff;background:var(--red);border-radius:999px;padding:4px 10px;pointer-events:none;animation:plus 1s ease-out forwards}
 @keyframes plus{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1;transform:translateY(-6px) scale(1.1)}100%{opacity:0;transform:translateY(-40px) scale(1)}}
-.prize.new{animation:newrow 1.2s ease}
-@keyframes newrow{0%{background:#ffe3e6}100%{background:transparent}}
 .spins b{color:#fff;font-size:15px}
 .state{display:none;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px;margin-top:14px;text-align:center;font-weight:700;font-size:14px;line-height:1.4}
 .state.on{display:block}
@@ -131,6 +144,7 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
   <div class="top"><div class="brand">ELFBARSTORE <b>× МИКОЛАЙ</b></div><div class="tools"><button class="ico" id="soundBtn" aria-label="Звук">🔊</button><div class="date">6–8 ГРУДНЯ</div></div></div>
   <h1>СВЯТКОВА РУЛЕТКА</h1>
   <div class="sub"><b>🎁 Подарунок у кожне замовлення</b><br>три спіни кожному · за друга ще один</div>
+  <div class="super">🏆 СУПЕРПРИЗ: <b>VAPORESSO XROS 6 MINI</b><span>лише один на всю акцію, може випасти саме тобі</span></div>
   <div class="meta">
     <div class="chip" id="timerChip">Крутити можна ще<b id="timer">—</b></div>
     <div class="chip">Коди діють до<b id="codeEnd">8 грудня</b></div>
@@ -146,21 +160,16 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
   </div>
   <button class="btn" id="spinBtn" disabled>КРУТИТИ</button>
   <div class="spins" id="spins">Завантаження…</div>
-  <div class="tray" id="tray"><div class="bag">🎁<b id="trayN">0</b></div><div class="t"><b>Твої призи</b><br>Натисни, щоб обрати приз і замовити</div><div>↓</div></div>
+  <div class="tray" id="tray"><div class="th"><div class="bag">🎁<b id="trayN">0</b></div><div class="t"><b>Твої виграші</b><br>До одного замовлення — один приз на вибір</div></div><div class="pl" id="prizes"></div></div>
   <div class="state" id="stateBox"></div>
   <button class="btn gold" id="shareBtn">👥 ЗАПРОСИТИ ДРУГА · +1 СПІН</button>
-
-  <div class="card" id="prizesCard" style="display:none">
-    <h3>🎁 Твої виграші</h3>
-    <div id="prizes"></div>
-    <div class="muted" style="margin-top:8px">До одного замовлення — один приз. Тисни «🛒 Замовити» біля того, який хочеш: менеджер одразу побачить твій приз, нічого переписувати не треба.</div>
-  </div>
 
   <div class="card">
     <h3>Що на рулетці</h3>
     <div class="legend" id="legend"></div>
     <div class="muted" style="margin-top:10px" id="rulesNote">Приз дійсний із замовленням від 300 ₴. Один приз на одне замовлення. Подарунок-товар додається до будь-якого замовлення, а знижки рахуються на товари за звичайною ціною (не на сети Outlet). Опт і дроп участі не беруть.</div>
   </div>
+  <button class="resetbtn" id="resetBtn">🔄 Скинути мій прогрес: три спіни, вік, призи (це бачиш тільки ти)</button>
   <div class="stripes"></div>
   <div class="foot">Elfbarstore · 18+ · подарунки з наявності, смак і колір узгоджуються з менеджером</div>
 </div>
@@ -215,6 +224,7 @@ const SECT = [
   {key:'vinci', label:'VINCI Q',         emoji:'🕹', bg:'#fff', fg:'#e4162b'},
   {key:'disc15',label:'−15 %',           emoji:'💥', bg:'#111', fg:'#fff'},
   {key:'lady',  label:'LADY 30 МЛ',      emoji:'👗', bg:'#fff', fg:'#111'},
+  {key:'x6',    label:'XROS 6 MINI',     emoji:'🏆', bg:'#ffd34d', fg:'#111'},
 ];
 const N = SECT.length, SEG = 2*Math.PI/N;
 const cv = $('wheel'), cx = cv.getContext('2d');
@@ -291,16 +301,18 @@ function render(){
   $('tray').classList.toggle('on', state.prizes.length>0);
   $('trayN').textContent = livePrizes().length;
   const list = $('prizes'); list.innerHTML = '';
-  const sorted = [...state.prizes].sort((a,b)=> (a.used-b.used));
-  if (sorted.length){ $('prizesCard').style.display='block';
-    sorted.forEach(p=>{ const d=document.createElement('div');
-      d.className='prize'+(p.used?' used':'');
-      d.innerHTML='<div class="e">'+esc(p.emoji)+'</div><div class="t">'+esc(p.title.split(' (')[0])+'<small style="color:#9ca3af">код '+esc(p.code)+(p.used?' · ✔ уже використано':'')+'</small></div>'+(p.used?'':'<button class="c">🛒 Замовити</button>');
-      if (!p.used) d.querySelector('.c').onclick=(e)=>{ e.stopPropagation(); orderWith(p); };
-      list.appendChild(d); });
-  }
+  // однакові призи зводимо в одну картку з «2×»
+  const groups = [];
+  state.prizes.forEach(p=>{ const k=p.key+(p.used?'_u':''); let g=groups.find(x=>x.k===k); if(!g){ g={k, key:p.key, used:p.used, items:[]}; groups.push(g); } g.items.push(p); });
+  groups.sort((a,b)=> a.used-b.used);
+  groups.forEach(g=>{ const p=g.items[0], d=document.createElement('div');
+    d.className='pc'+(g.used?' used':'')+(['x6','xros','upox','vinci'].includes(g.key)?' super':''); d.dataset.key=g.key;
+    d.innerHTML=(g.items.length>1?'<span class="x">'+g.items.length+'×</span>':'')+'<div class="e">'+esc(p.emoji)+'</div><div class="n">'+esc(shortTitle(p))+'</div><button class="c">'+(g.used?'✔ видано':'🛒 Замовити')+'</button>';
+    if (!g.used) d.querySelector('.c').onclick=(e)=>{ e.stopPropagation(); orderWith(p); };
+    list.appendChild(d); });
+  $('resetBtn').style.display = state.is_admin ? 'block' : 'none';
   const lg = $('legend'); lg.innerHTML='';
-  state.prizes_all.forEach(p=>{ const d=document.createElement('div'); d.className = (p.key==='xros'||p.key==='upox'||p.key==='vinci')?'top':''; d.textContent = p.emoji+' '+p.short; lg.appendChild(d); });
+  state.prizes_all.forEach(p=>{ const d=document.createElement('div'); d.className = (p.key==='xros'||p.key==='upox'||p.key==='vinci'||p.key==='x6')?'top':''; d.textContent = p.emoji+' '+p.short; lg.appendChild(d); });
   if (state.ends_at) endsAt = new Date(state.ends_at).getTime();
   if (state.code_end_human){ $('codeEnd').textContent = state.code_end_human; $('rulesNote').textContent = 'Приз дійсний із замовленням від 300 ₴ до '+state.code_end_human+' включно. Один приз на одне замовлення. Подарунок-товар додається до будь-якого замовлення, а знижки рахуються на товари за звичайною ціною (не на сети Outlet). Опт і дроп участі не беруть.'; }
 }
@@ -335,18 +347,35 @@ document.addEventListener('visibilitychange', ()=>{ if (!document.hidden && stat
 setInterval(()=>{ if (!document.hidden && state && !spinning) load(); }, 45000);
 
 $('ageChk').onchange = ()=>{ $('ageBtn').disabled = !$('ageChk').checked; };
-$('ageBtn').onclick = async ()=>{
+async function ageOk(){
   if (!$('ageChk').checked) return;
   $('ageBtn').disabled = true;
   const r = await api('/api/age', {confirm:true});
   if (r.state){ state=r.state; render(); }
   if (state && state.age_ok){ $('age').classList.remove('on'); haptic('notify'); } else { $('ageBtn').disabled=false; toast('Не вдалось, спробуй ще раз'); }
-};
-$('ageNo').onclick = ()=>{
+}
+$('ageBtn').onclick = ageOk;
+function ageNo(){
+  api('/api/age', {confirm:false});
   $('age').querySelector('.abox').innerHTML = '<div class="a18">18+</div><h2>Вибач 🙏</h2><p>Рулетка доступна лише з 18 років.</p>';
   setTimeout(()=>{ try{ tgApp && tgApp.close(); }catch(e){} }, 2500);
-};
+}
+$('ageNo').onclick = ageNo;
 
+const AGE_HTML = $('age').querySelector('.abox').innerHTML;
+$('resetBtn').onclick = async ()=>{
+  if (spinning) return;
+  $('resetBtn').disabled = true;
+  const r = await api('/api/reset');
+  $('resetBtn').disabled = false;
+  if (!r.state){ toast('Не вдалось скинути'); return; }
+  state = r.state; hideWin(); render();
+  const box = $('age').querySelector('.abox'); box.innerHTML = AGE_HTML;
+  $('ageChk').onchange = ()=>{ $('ageBtn').disabled = !$('ageChk').checked; };
+  $('ageBtn').onclick = ageOk; $('ageNo').onclick = ageNo;
+  $('age').classList.add('on'); window.scrollTo({top:0});
+  toast('Скинуто: усе як у нового клієнта');
+};
 const ERR = {slow:'Не так швидко 🙂 Секунду', paused:'Рулетка на паузі, спробуй трохи згодом', inactive:'Рулетка зараз не крутиться', blocked:'Участь обмежено', network:'Немає зв\'язку, спробуй ще раз', server:'Сервер задумався, спробуй ще раз', auth:'Відкрий рулетку заново з Telegram'};
 $('spinBtn').onclick = async ()=>{
   if (spinning || !state || state.spins_left<=0) return;
@@ -374,24 +403,27 @@ $('spinBtn').onclick = async ()=>{
   setTimeout(()=>{
     stopWatch();
     try{ TGV('6.2') && tgApp.disableClosingConfirmation(); }catch(e){}
+    const before = livePrizes().length;
     state = r.state; spinning=false; render();
-    const jack = r.prize.key==='xros';
+    $('trayN').textContent = before;
+    const jack = r.prize.key==='xros' || r.prize.key==='x6';
     const podWin = r.prize.key==='upox' || r.prize.key==='vinci';
     haptic('notify','success'); jingle(jack || podWin);
     if (jack || podWin){
       lastPrize = r.prize;
       $('mEmoji').textContent = r.prize.emoji;
-      $('mTitle').textContent = jack ? 'ДЖЕКПОТ! 👑' : 'ТИ ВИГРАВ ПОД! 🎮';
+      $('mTitle').textContent = r.prize.key==='x6' ? 'СУПЕРПРИЗ! 🏆' : jack ? 'ДЖЕКПОТ! 👑' : 'ТИ ВИГРАВ ПОД! 🎮';
       $('mText').textContent = r.prize.title;
       $('mCode').textContent = r.prize.code;
       $('mbox').classList.add('jack');
       $('mAgain').textContent = state.spins_left>0 ? ('🎰 КРУТИТИ ЩЕ · '+state.spins_left) : '👥 ЗАПРОСИТИ ДРУГА · +1 СПІН';
       $('modal').classList.add('on');
-      pendingFly = r.prize.emoji;
       confetti(300); backBtn(true);
+      setTimeout(()=>flyFrom($('mEmoji'), r.prize), 1100);
     } else {
       showWin(r.prize);
       confetti(90);
+      setTimeout(()=>flyFrom($('wEmoji'), r.prize), 900);
     }
   }, REDUCED ? 2300 : 5300);
 };
@@ -405,17 +437,16 @@ function showWin(prize){
 }
 function hideWin(){
   const w = $('win'); if (!w.classList.contains('on')) return;
-  clearTimeout(winT); flyFrom($('wEmoji'), lastPrize ? lastPrize.emoji : '🎁'); w.classList.remove('on');
+  clearTimeout(winT); w.classList.remove('on');
 }
 $('wOk').onclick = hideWin;
 $('wOrder').onclick = ()=>{ const p = lastPrize; hideWin(); if (p) orderWith(p); };
 function closeModal(){
   $('modal').classList.remove('on'); backBtn(false);
-  if (pendingFly){ flyToTray(pendingFly); pendingFly = null; }
 }
 // приз «падає» з вікна виграшу в лоток із призами
-function flyToTray(emoji){ flyFrom($('mEmoji'), emoji); }
-function flyFrom(srcEl, emoji){
+function flyFrom(srcEl, prize){
+  const emoji = prize.emoji || '🎁';
   const tray = $('tray'); tray.classList.add('on');
   const from = srcEl.getBoundingClientRect(), bag = tray.querySelector('.bag').getBoundingClientRect();
   const el = document.createElement('div'); el.className='fly'; el.textContent = emoji;
@@ -430,10 +461,11 @@ function flyFrom(srcEl, emoji){
     plus.style.left = (bag.left + bag.width - 10)+'px'; plus.style.top = (bag.top - 10)+'px'; document.body.appendChild(plus);
     setTimeout(()=>plus.remove(), 1000);
     tone(988,.08,'triangle',.08); tone(1319,.14,'triangle',.08,.08); haptic('impact','light');
-    const row = $('prizes').firstElementChild; if (row){ row.classList.add('new'); }
+    $('trayN').textContent = livePrizes().length;
+    const card = $('prizes').querySelector('.pc[data-key="'+prize.key+'"]:not(.used)');
+    if (card){ card.classList.remove('new'); void card.offsetWidth; card.classList.add('new'); $('prizes').scrollTo({left: card.offsetLeft-12, behavior:'smooth'}); }
   }, 760);
 }
-$('tray').onclick = ()=> $('prizesCard').scrollIntoView({behavior:'smooth', block:'start'});
 $('mOk').onclick = closeModal;
 $('modal').addEventListener('click', e=>{ if (e.target===$('modal')) closeModal(); });
 function backBtn(on){ try{ if(!TGV('6.1')) return; if(on){ tgApp.BackButton.show(); tgApp.BackButton.onClick(closeModal);} else { tgApp.BackButton.offClick(closeModal); tgApp.BackButton.hide(); } }catch(e){} }
@@ -455,7 +487,7 @@ function draft(){
   return t + '\nЗамовлення:\n';
 }
 function shortTitle(p){ const a = (state.prizes_all||[]).find(x=>x.key===p.key); return a ? a.short : p.title; }
-function order(){ const live = livePrizes(); if (live.length===1) return orderWith(live[0]); $('prizesCard').scrollIntoView({behavior:'smooth', block:'start'}); }
+function order(){ const live = livePrizes(); if (live.length===1) return orderWith(live[0]); $('tray').scrollIntoView({behavior:'smooth', block:'center'}); }
 function orderWith(p){
   haptic('impact','light');
   api('/api/order', {code: p.code});
