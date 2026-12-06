@@ -1,5 +1,5 @@
 <!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Замовлення · Рулетка Миколая</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script><title>Замовлення · Рулетка Миколая</title>
 <style>
 :root{--bg:#0c0a0b;--card:#161315;--raise:#201c1f;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--ink:#f5f2f3;--ink2:#a9a2a6;--red:#e4162b;--ok:#22c55e}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -43,7 +43,7 @@ h1{font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}h1 sma
 <div class="toast" id="toast"></div>
 <script>
 const API="https://gxsklslbwbgqsavswgob.supabase.co/functions/v1/mykolai";
-const K=new URLSearchParams(location.hash.slice(1)).get("k")||localStorage.getItem("myk_k")||"";
+const K=new URLSearchParams(location.search).get("k")||new URLSearchParams(location.hash.slice(1)).get("k")||localStorage.getItem("myk_k")||"";
 if(K)localStorage.setItem("myk_k",K);
 let D=null,tab="wait",busy=false;
 const $=s=>document.querySelector(s);
@@ -85,7 +85,6 @@ function card(p,prize,mode){
   return `<div class="card ${fresh?"new":""}">
    <div class="who"><span class="n">${esc(p.first_name||"Без імені")}</span>${p.username?`<a href="https://t.me/${esc(p.username)}" target="_blank">@${esc(p.username)}</a>`:`<span class="meta">без ніка · id ${p.tg_id}</span>`}
    <span class="t">${p.lastOrder?"🛒 "+ago(p.lastOrder):""}</span></div>
-   <div class="meta">Призів: ${p.spins.length} · видано: ${used.length}${live.length>1?" · до замовлення йде <b>один</b>":""}</div>
    ${list.map(s=>{const z=prize[s.prize_key]||{};const pk=s.code===p.pick&&!s.used_at;
      return `<div class="pr ${pk?"pick":""}"><span class="e">${z.emoji||"🎁"}</span><div><div class="s">${esc(z.short||s.prize_key)}</div>
       <code data-copy="${s.code}">${s.code}</code>${pk?' <span class="tag">обрав</span>':""}</div>
@@ -115,5 +114,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-tab],[data
   else if(b.dataset.skip){act({act:"skip",code:b.dataset.skip}).then(()=>toast("Прибрав у «Не замовили»"))}
   else if(b.dataset.unskip){act({act:"unskip",code:b.dataset.unskip})}});
 $("#q").addEventListener("input",render);
+const TG=window.Telegram&&Telegram.WebApp;if(TG&&TG.initData){TG.ready();TG.expand();TG.setHeaderColor&&TG.setHeaderColor("#0c0a0b");TG.setBackgroundColor&&TG.setBackgroundColor("#0c0a0b");
+ document.addEventListener("click",e=>{const a=e.target.closest('a[href^="https://t.me/"]');if(a){e.preventDefault();TG.openTelegramLink(a.href)}},true)}
 load();setInterval(load,20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 </script></body></html>
