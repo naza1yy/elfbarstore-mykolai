@@ -563,6 +563,7 @@ function draft(){
 function shortTitle(p){ const a = (state.prizes_all||[]).find(x=>x.key===p.key); return a ? a.short : p.title; }
 function order(){ const live = livePrizes(); if (live.length===1) return orderWith(live[0]); $('tray').scrollIntoView({behavior:'smooth', block:'center'}); }
 function orderWith(p){
+  if (Date.now() - (orderWith.t||0) < 4000) return; orderWith.t = Date.now(); // від подвійних натискань
   haptic('impact','light');
   api('/api/order', {code: p.code});
   const t = 'Привіт! Хочу зробити замовлення 🎅\nМій приз із рулетки: '+p.code+' — '+shortTitle(p);
