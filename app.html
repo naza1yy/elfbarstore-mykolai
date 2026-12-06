@@ -64,7 +64,8 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
 @keyframes newcard{0%{transform:scale(.6);background:#ffe3e6}50%{transform:scale(1.07)}100%{transform:none}}
 .super{margin:10px auto 0;max-width:360px;background:#111;border:2px solid #ffd34d;border-radius:14px;padding:8px 12px;text-align:center;font-size:12.5px;font-weight:800;color:#fff;box-shadow:0 0 24px rgba(255,211,77,.25)}
 .super b{color:#ffd34d;font-weight:900}.super span{display:block;font-size:11px;color:#bbb;font-weight:700;margin-top:2px}
-.resetbtn{display:none;width:100%;margin-top:14px;background:transparent;border:1px dashed #555;color:#aaa;border-radius:12px;padding:10px;font:800 12px Montserrat,sans-serif;cursor:pointer}
+.resetbox{display:none;margin-top:14px;border:1px dashed #555;border-radius:14px;padding:10px;text-align:center;color:#aaa;font:800 12px Montserrat,sans-serif}
+.resetbox .rb{display:flex;gap:8px;margin-top:8px}.resetbox .rb button{flex:1;background:#222;color:#fff;border:1px solid #444;border-radius:10px;padding:10px 0;font:900 15px Montserrat,sans-serif;cursor:pointer}.resetbox .rb button:active{background:var(--red)}
 @keyframes pulse{30%{transform:scale(1.06);box-shadow:0 0 0 8px rgba(228,22,43,.35)}}
 .btn.pulse{animation:pulse .7s ease 2}
 @keyframes bump{40%{transform:scale(1.35) rotate(-8deg)}}
@@ -158,7 +159,7 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
     <div class="rim" id="rim"></div>
     <canvas id="wheel" width="800" height="800" aria-hidden="true"></canvas>
     <div class="hub">🎅</div>
-    <div class="win" id="win"><div class="rays"></div><div class="wbox"><div class="we" id="wEmoji">🎁</div><div class="wl">ТИ ВИГРАВ</div><div class="wt" id="wTitle"></div><div class="wh">Приз нікуди не пропаде: він у «Твої призи» до 10 грудня</div><button class="wo" id="wOrder">📩 Замовити з цим призом</button><button class="wk" id="wOk">ОК, крутити далі</button></div></div>
+    <div class="win" id="win"><div class="rays"></div><div class="wbox"><div class="we" id="wEmoji">🎁</div><div class="wl">ТИ ВИГРАВ</div><div class="wt" id="wTitle"></div><div class="wh">Приз нікуди не пропаде: він у «Твої призи» до 10 грудня</div><button class="wo" id="wInvite" style="display:none">👥 Запросити друга · +1 спін</button><button class="wk" id="wOk">ОК, крутити далі</button></div></div>
   </div>
   <button class="btn" id="spinBtn" disabled>КРУТИТИ</button>
   <div class="spins" id="spins">Завантаження…</div>
@@ -171,7 +172,7 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
     <div class="legend" id="legend"></div>
     <div class="muted" style="margin-top:10px" id="rulesNote">Приз дійсний із замовленням від 300 ₴. Один приз на одне замовлення. Подарунок-товар додається до будь-якого замовлення, а знижки рахуються на товари за звичайною ціною (не на сети Outlet). Опт і дроп участі не беруть.</div>
   </div>
-  <button class="resetbtn" id="resetBtn">🔄 Скинути мій прогрес: три спіни, вік, призи (це бачиш тільки ти)</button>
+  <div class="resetbox" id="resetBtn"><div>🔄 Почати заново з нуля (бачиш тільки ти): скільки спінів?</div><div class="rb"><button data-n="3">3</button><button data-n="6">6</button><button data-n="12">12</button><button data-n="18">18</button></div></div>
   <div class="stripes"></div>
   <div class="foot">Elfbarstore · 18+ · подарунки з наявності, смак і колір узгоджуються з менеджером</div>
 </div>
@@ -192,7 +193,7 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
   <div class="coderow"><div class="code" id="mCode" title="Скопіювати"></div><button class="copy" id="mCopy">📋<span>копіювати</span></button></div>
   <div class="muted" id="mNote">Приз уже у твоєму списку, можна крутити далі</div>
   <button class="btn" id="mAgain">🎰 КРУТИТИ ЩЕ</button>
-  <button class="btn ghost" id="mOrder">📩 ЗАМОВИТИ З ПРИЗОМ</button>
+  <button class="btn ghost" id="mOrder" style="display:none">📩 ЗАМОВИТИ З ПРИЗОМ</button>
   <div class="muted" style="margin-top:10px">Усі коди зберігаються, при замовленні обереш один із них</div>
   <button class="linkbtn" id="mOk">закрити</button>
 </div></div>
@@ -371,19 +372,18 @@ function ageNo(){
 $('ageNo').onclick = ageNo;
 
 const AGE_HTML = $('age').querySelector('.abox').innerHTML;
-$('resetBtn').onclick = async ()=>{
+$('resetBtn').querySelectorAll('button').forEach(b=> b.onclick = ()=> resetMe(Number(b.dataset.n)));
+async function resetMe(n){
   if (spinning) return;
-  $('resetBtn').disabled = true;
-  const r = await api('/api/reset');
-  $('resetBtn').disabled = false;
+  const r = await api('/api/reset', {spins: n});
   if (!r.state){ toast('Не вдалось скинути'); return; }
   state = r.state; hideWin(); render();
   const box = $('age').querySelector('.abox'); box.innerHTML = AGE_HTML;
   $('ageChk').onchange = ()=>{ $('ageBtn').disabled = !$('ageChk').checked; };
   $('ageBtn').onclick = ageOk; $('ageNo').onclick = ageNo;
   $('age').classList.add('on'); window.scrollTo({top:0});
-  toast('Скинуто: усе як у нового клієнта');
-};
+  toast('Скинуто: '+n+' спінів, усе як у нового клієнта');
+}
 const ERR = {slow:'Не так швидко 🙂 Секунду', paused:'Рулетка на паузі, спробуй трохи згодом', inactive:'Рулетка зараз не крутиться', blocked:'Участь обмежено', network:'Немає зв\'язку, спробуй ще раз', server:'Сервер задумався, спробуй ще раз', auth:'Відкрий рулетку заново з Telegram'};
 $('spinBtn').onclick = async ()=>{
   if (spinning || !state || state.spins_left<=0) return;
@@ -440,6 +440,9 @@ let pendingFly = null, winT = 0, lastPrize = null;
 function showWin(prize){
   lastPrize = prize;
   $('wEmoji').textContent = prize.emoji; $('wTitle').textContent = prize.title.split(' (')[0];
+  const last = state && state.spins_left <= 0;
+  $('wInvite').style.display = last && state.friends < 3 ? 'block' : 'none';
+  $('wOk').textContent = last ? 'Закрити, глянути призи' : 'ОК, крутити далі';
   const w = $('win'); w.classList.add('on');
   clearTimeout(winT);
 }
@@ -448,7 +451,7 @@ function hideWin(){
   clearTimeout(winT); w.classList.remove('on');
 }
 $('wOk').onclick = hideWin;
-$('wOrder').onclick = ()=>{ const p = lastPrize; hideWin(); if (p) orderWith(p); };
+$('wInvite').onclick = ()=>{ hideWin(); $('shareBtn').click(); };
 function closeModal(){
   $('modal').classList.remove('on'); backBtn(false);
 }
