@@ -101,6 +101,14 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
 .chk input{width:26px;height:26px;flex:0 0 26px;accent-color:#e4162b}
 .abox .btn{margin-top:14px}
 .abox .btn.ghost{background:transparent;color:#888;border:0;font-size:13px;padding:8px;margin-top:6px}
+.win{position:fixed;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom));z-index:70;display:flex;align-items:center;gap:10px;background:#fff;color:#111;border-radius:18px;padding:10px 12px;box-shadow:0 12px 40px rgba(0,0,0,.5);transform:translateY(140%);transition:transform .35s cubic-bezier(.2,1.2,.4,1)}
+.win.on{transform:none}
+.win .we{font-size:34px;line-height:1}
+.win .wt{flex:1;min-width:0;font-size:12px;font-weight:700;color:#444;line-height:1.25}
+.win .wt b{display:block;font-size:14px;color:#111}
+.win .wt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win .wc{border:0;background:#111;color:#fff;font:900 13px Montserrat,sans-serif;letter-spacing:1px;border-radius:12px;padding:10px 10px;cursor:pointer;white-space:nowrap}
+.win .wc:active{background:var(--red)}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#111;color:#fff;border:2px solid var(--red);border-radius:14px;padding:10px 16px;font-weight:800;font-size:14px;opacity:0;transition:.25s;z-index:90;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}canvas#wheel{transition-duration:2.2s}}
@@ -125,7 +133,7 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
   </div>
   <button class="btn" id="spinBtn" disabled>КРУТИТИ</button>
   <div class="spins" id="spins">Завантаження…</div>
-  <div class="tray" id="tray"><div class="bag">🎁<b id="trayN">0</b></div><div class="t"><b>Твої призи збережені</b><br>Крути далі, нічого не пропаде. Один приз на замовлення обереш сам</div><div>↓</div></div>
+  <div class="tray" id="tray"><div class="bag">🎁<b id="trayN">0</b></div><div class="t"><b>Твої призи</b><br>Натисни, щоб переглянути коди й замовити</div><div>↓</div></div>
   <div class="state" id="stateBox"></div>
   <button class="btn gold" id="shareBtn">👥 ЗАПРОСИТИ ДРУГА · +1 СПІН</button>
 
@@ -165,6 +173,7 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
   <div class="muted" style="margin-top:10px">Усі коди зберігаються, при замовленні обереш один із них</div>
   <button class="linkbtn" id="mOk">закрити</button>
 </div></div>
+<div class="win" id="win"><div class="we" id="wEmoji">🎁</div><div class="wt"><b id="wTitle">Ти виграв!</b><span id="wText"></span></div><button class="wc" id="wCode">MYK-····</button></div>
 <canvas class="confetti" id="confetti"></canvas>
 <div class="toast" id="toast">Скопійовано</div>
 
@@ -329,7 +338,7 @@ $('ageNo').onclick = ()=>{
 const ERR = {slow:'Не так швидко 🙂 Секунду', paused:'Рулетка на паузі, спробуй трохи згодом', inactive:'Рулетка зараз не крутиться', blocked:'Участь обмежено', network:'Немає зв\'язку, спробуй ще раз', server:'Сервер задумався, спробуй ще раз', auth:'Відкрий рулетку заново з Telegram'};
 $('spinBtn').onclick = async ()=>{
   if (spinning || !state || state.spins_left<=0) return;
-  spinning = true; render(); ac();
+  spinning = true; render(); ac(); clearTimeout(winT); $('win').classList.remove('on');
   try{ TGV('6.2') && tgApp.enableClosingConfirmation(); }catch(e){}
   haptic('impact','medium');
   const r = await api('/api/spin');
@@ -354,29 +363,43 @@ $('spinBtn').onclick = async ()=>{
     try{ TGV('6.2') && tgApp.disableClosingConfirmation(); }catch(e){}
     state = r.state; spinning=false; render();
     const jack = r.prize.key==='xros';
-    $('mEmoji').textContent = r.prize.emoji;
     const podWin = r.prize.key==='upox' || r.prize.key==='vinci';
-    $('mTitle').textContent = jack ? 'ДЖЕКПОТ! 👑' : podWin ? 'ТИ ВИГРАВ ПОД! 🎮' : 'Ти виграв!';
-    $('mText').textContent = r.prize.title;
-    $('mCode').textContent = r.prize.code;
-    $('mbox').classList.toggle('jack', jack || podWin);
-    $('mAgain').textContent = state.spins_left>0 ? ('🎰 КРУТИТИ ЩЕ · '+state.spins_left) : '👥 ЗАПРОСИТИ ДРУГА · +1 СПІН';
-    $('modal').classList.add('on');
-    pendingFly = r.prize.emoji;
     haptic('notify','success'); jingle(jack || podWin);
-    confetti(jack ? 300 : 120);
-    backBtn(true);
+    if (jack || podWin){
+      $('mEmoji').textContent = r.prize.emoji;
+      $('mTitle').textContent = jack ? 'ДЖЕКПОТ! 👑' : 'ТИ ВИГРАВ ПОД! 🎮';
+      $('mText').textContent = r.prize.title;
+      $('mCode').textContent = r.prize.code;
+      $('mbox').classList.add('jack');
+      $('mAgain').textContent = state.spins_left>0 ? ('🎰 КРУТИТИ ЩЕ · '+state.spins_left) : '👥 ЗАПРОСИТИ ДРУГА · +1 СПІН';
+      $('modal').classList.add('on');
+      pendingFly = r.prize.emoji;
+      confetti(300); backBtn(true);
+    } else {
+      showWin(r.prize);
+      confetti(90);
+    }
   }, REDUCED ? 2300 : 5300);
 };
-let pendingFly = null;
+let pendingFly = null, winT = 0, lastPrize = null;
+// стрічка виграшу знизу: показує приз і код, сама ховається, приз летить у лоток
+function showWin(prize){
+  lastPrize = prize;
+  $('wEmoji').textContent = prize.emoji; $('wTitle').textContent = 'Ти виграв: '+prize.title.split(' (')[0]; $('wText').textContent = 'Код збережено в твоїх призах, крути далі'; $('wCode').textContent = prize.code;
+  const w = $('win'); w.classList.add('on');
+  clearTimeout(winT); winT = setTimeout(()=>{ w.classList.remove('on'); flyFrom($('wEmoji'), prize.emoji); }, 2600);
+}
+$('wCode').onclick = ()=> copyText($('wCode').textContent);
+$('win').onclick = (e)=>{ if (e.target.id==='wCode') return; clearTimeout(winT); $('win').classList.remove('on'); flyFrom($('wEmoji'), lastPrize?lastPrize.emoji:'🎁'); };
 function closeModal(){
   $('modal').classList.remove('on'); backBtn(false);
   if (pendingFly){ flyToTray(pendingFly); pendingFly = null; }
 }
 // приз «падає» з вікна виграшу в лоток із призами
-function flyToTray(emoji){
+function flyToTray(emoji){ flyFrom($('mEmoji'), emoji); }
+function flyFrom(srcEl, emoji){
   const tray = $('tray'); tray.classList.add('on');
-  const from = $('mEmoji').getBoundingClientRect(), bag = tray.querySelector('.bag').getBoundingClientRect();
+  const from = srcEl.getBoundingClientRect(), bag = tray.querySelector('.bag').getBoundingClientRect();
   const el = document.createElement('div'); el.className='fly'; el.textContent = emoji;
   const sx = from.left + from.width/2 - 28, sy = from.top + from.height/2 - 28;
   el.style.left = sx+'px'; el.style.top = sy+'px'; document.body.appendChild(el);
