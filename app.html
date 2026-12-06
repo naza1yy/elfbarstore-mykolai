@@ -556,14 +556,14 @@ function draft(){
   const live = livePrizes();
   let t = 'Привіт! Хочу зробити замовлення 🎅\n';
   if (live.length){ t += (live.length===1?'Мій код з рулетки Миколая 🎁\n':'Мої коди з рулетки Миколая 🎁 (один на замовлення)\n') + live.map(p=>p.code+' — '+shortTitle(p)).join('\n') + '\n'; }
-  return t + '\nЗамовлення:\n';
+  return t.trimEnd();
 }
 function shortTitle(p){ const a = (state.prizes_all||[]).find(x=>x.key===p.key); return a ? a.short : p.title; }
 function order(){ const live = livePrizes(); if (live.length===1) return orderWith(live[0]); $('tray').scrollIntoView({behavior:'smooth', block:'center'}); }
 function orderWith(p){
   haptic('impact','light');
   api('/api/order', {code: p.code});
-  const t = 'Привіт! Хочу зробити замовлення 🎅\nМій приз із рулетки: '+p.code+' — '+shortTitle(p)+'\n\nЗамовлення:\n';
+  const t = 'Привіт! Хочу зробити замовлення 🎅\nМій приз із рулетки: '+p.code+' — '+shortTitle(p);
   openLink('https://t.me/'+(state?state.manager:'elfbarstore_manager')+'?text='+encodeURIComponent(t));
 }
 $('shareBtn').onclick = ()=>{
