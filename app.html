@@ -41,6 +41,8 @@ canvas#wheel{position:relative;z-index:2;width:100%;height:100%;border-radius:50
 .btn{display:block;width:100%;border:0;border-radius:18px;padding:17px;font:900 18px Montserrat,sans-serif;color:#fff;background:linear-gradient(180deg,var(--red2),var(--red));box-shadow:0 8px 24px rgba(228,22,43,.45);margin-top:16px;cursor:pointer;letter-spacing:.3px;transition:transform .1s}
 .btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.45;box-shadow:none}
+.btn.invite{background:linear-gradient(180deg,#fff,#f1f1f4);color:#e4162b;font-size:16px;animation:invpulse 1.8s ease-in-out infinite}
+@keyframes invpulse{50%{box-shadow:0 0 0 6px rgba(255,255,255,.18),0 8px 24px rgba(0,0,0,.4)}}
 .btn.gold{background:#fff;color:#111;box-shadow:0 8px 24px rgba(255,255,255,.15)}
 .btn.ghost{background:#111;color:#fff;border:2px solid var(--red);box-shadow:none;font-size:15px;padding:14px}
 .spins{text-align:center;color:var(--grey);font-size:13px;font-weight:700;margin-top:10px}
@@ -325,8 +327,11 @@ function render(){
   if (!state) return;
   const left = state.spins_left, live = state.status==='live';
   const canSpin = left>0 && live && state.age_ok && !state.blocked;
-  $('spinBtn').textContent = spinning ? '🎰 КРУТИМО…' : left>0 ? ('🎰 КРУТИТИ · ' + left) : 'СПІНИ ЗАКІНЧИЛИСЬ';
-  $('spinBtn').disabled = !canSpin || spinning;
+  // спіни скінчились, але можна запросити друга — кнопка кличе запрошувати
+  const canInvite = left<=0 && live && state.age_ok && !state.blocked && state.friends<3;
+  $('spinBtn').textContent = spinning ? '🎰 КРУТИМО…' : left>0 ? ('🎰 КРУТИТИ · ' + left) : canInvite ? '👥 ЗАПРОСИ ДРУГА · ОТРИМАЙ СПІН' : 'СПІНИ ЗАКІНЧИЛИСЬ';
+  $('spinBtn').classList.toggle('invite', canInvite && !spinning);
+  $('spinBtn').disabled = !(canSpin || canInvite) || spinning;
   $('spins').innerHTML = live
     ? ('Спінів: <b>'+left+'</b> із '+state.spins_total+' · друзів запрошено: <b>'+state.friends+'</b>/3')
     : 'Рулетка крутиться 6–8 грудня';
@@ -426,7 +431,8 @@ async function resetMe(n){
 }
 const ERR = {slow:'Не так швидко 🙂 Секунду', paused:'Рулетка на паузі, спробуй трохи згодом', inactive:'Рулетка зараз не крутиться', blocked:'Участь обмежено', network:'Немає зв\'язку, спробуй ще раз', server:'Сервер задумався, спробуй ще раз', auth:'Відкрий рулетку заново з Telegram'};
 $('spinBtn').onclick = async ()=>{
-  if (spinning || !state || state.spins_left<=0) return;
+  if (spinning || !state) return;
+  if (state.spins_left<=0){ if (state.friends<3) $('shareBtn').click(); return; }
   hideWin();
   spinning = true; render(); ac();
   try{ TGV('6.2') && tgApp.enableClosingConfirmation(); }catch(e){}
