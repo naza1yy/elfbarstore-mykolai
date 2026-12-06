@@ -1,0 +1,42 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Звуки рулетки</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0d0d0f;color:#fff;font-family:Montserrat,sans-serif;padding:24px 16px;max-width:440px;margin:auto}h1{font-size:22px;margin:0 0 6px}p{color:#9ca3af;font-size:13px;margin:0 0 18px;line-height:1.4}
+button{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0;padding:16px;border-radius:16px;border:2px solid var(--c);background:#16161a;color:#fff;font:900 16px Montserrat,sans-serif;cursor:pointer;text-align:left}
+button b{color:var(--c);font-size:14px;letter-spacing:1px}button small{display:block;color:#9ca3af;font-size:11px;font-weight:700;margin-top:3px}button:active{transform:scale(.98)}</style></head><body>
+<h1>🔊 Звуки виграшу</h1><p>Чим рідкісніший приз, тим крутіший звук. Тисни по черзі (на айфоні вимкни беззвучний режим).</p>
+<button style="--c:#9ca3af" data-r="0"><span style="font-size:28px">🧊</span><span><b>★ ЗВИЧАЙНИЙ</b><br>Shot, P1, Chaser 10, NFT, −10 %<small>короткий «дзинь-дзинь»</small></span></button>
+<button style="--c:#3b82f6" data-r="1"><span style="font-size:28px">🎁</span><span><b>★★ РІДКІСНИЙ</b><br>Chaser 30, Lux, Lady, −15 %, −30 %<small>арпеджіо вгору + дзвіночки</small></span></button>
+<button style="--c:#a855f7" data-r="2"><span style="font-size:28px">👑</span><span><b>★★★ ЕПІЧНИЙ</b><br>Xros Mini, Upox Pro, Vinci Q<small>свуш + фанфара + блиск</small></span></button>
+<button style="--c:#ffb800" data-r="3"><span style="font-size:28px">🏆</span><span><b>★★★★ ЛЕГЕНДАРНИЙ</b><br>Xros 6 Mini<small>барабанний дриль + злет + велика фанфара + монети</small></span></button>
+<script>
+let soundOn = true, actx = null;
+function ac(){ if (!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if (actx && actx.state==='suspended') actx.resume(); return actx; }
+function tone(freq, dur, type, vol, when){ if(!soundOn) return; const a=ac(); if(!a) return; const t=a.currentTime+(when||0); const o=a.createOscillator(), g=a.createGain(); o.type=type||'triangle'; o.frequency.value=freq; g.gain.setValueAtTime(vol||.15,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.02); }
+// звуки виграшу за рарністю: 0 звичайний, 1 рідкісний, 2 епічний, 3 легендарний
+function noiseHit(dur, vol, when, hp){ if(!soundOn) return; const a=ac(); if(!a) return; const t=a.currentTime+(when||0); const len=Math.floor(a.sampleRate*dur); const b=a.createBuffer(1,len,a.sampleRate); const d=b.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len); const s=a.createBufferSource(); s.buffer=b; const f=a.createBiquadFilter(); f.type='highpass'; f.frequency.value=hp||800; const g=a.createGain(); g.gain.setValueAtTime(vol||.1,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur); s.connect(f).connect(g).connect(a.destination); s.start(t); }
+function sweep(f1, f2, dur, vol, when, type){ if(!soundOn) return; const a=ac(); if(!a) return; const t=a.currentTime+(when||0); const o=a.createOscillator(), g=a.createGain(); o.type=type||'sawtooth'; o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(f2,t+dur); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol||.06,t+dur*.7); g.gain.exponentialRampToValueAtTime(.0001,t+dur); const lp=a.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2500; o.connect(lp).connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.05); }
+const bell = (f, when, vol) => { tone(f, .9, 'sine', vol||.09, when); tone(f*2.01, .5, 'sine', (vol||.09)*.35, when); tone(f*3.02, .3, 'sine', (vol||.09)*.15, when); };
+function winSound(r){
+  if (r === 0){ // звичайний: короткий веселий «дзинь-дзинь»
+    [784, 1175].forEach((f,i)=> tone(f, .16, 'triangle', .13, i*.09));
+  } else if (r === 1){ // рідкісний: арпеджіо вгору + дзвіночок
+    [659, 784, 988, 1319].forEach((f,i)=> tone(f, .2, 'triangle', .13, i*.08));
+    bell(1568, .34, .08); bell(2093, .46, .06);
+  } else if (r === 2){ // епічний: свуш, фанфара з акордом і блиск
+    sweep(220, 880, .35, .05, 0);
+    [523, 659, 784].forEach((f,i)=> tone(f, .18, 'square', .05, .32+i*.09));
+    [523, 659, 784, 1047].forEach(f=> tone(f, 1.1, 'triangle', .07, .62));
+    [1568, 2093, 2637, 3136].forEach((f,i)=> bell(f, .7+i*.07, .05));
+    noiseHit(.25, .05, .62, 3000);
+  } else { // легендарний: барабанний дриль, злет, велика фанфара і каскад монет
+    for (let i=0;i<14;i++) noiseHit(.06, .03+i*.004, i*.055, 1200);
+    sweep(110, 1320, .8, .06, 0);
+    noiseHit(.5, .09, .8, 400);
+    [392, 523, 659, 784].forEach((f,i)=> tone(f, .2, 'square', .05, .8+i*.11));
+    [262, 330, 392, 523, 659, 784, 1047].forEach(f=> tone(f, 1.8, 'triangle', .055, 1.25));
+    [131, 196].forEach(f=> tone(f, 1.8, 'sine', .09, 1.25));
+    for (let i=0;i<12;i++) bell([2093,2349,2637,3136,3520][i%5], 1.35+i*.08, .045);
+  }
+}
+document.querySelectorAll('button').forEach(b=> b.onclick = ()=>{ ac(); winSound(Number(b.dataset.r)); });
+</script></body></html>
