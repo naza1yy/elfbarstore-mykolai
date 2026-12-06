@@ -472,7 +472,10 @@ $('spinBtn').onclick = async ()=>{
       $('mbox').classList.add('jack');
       $('mAgain').textContent = state.spins_left>0 ? ('🎰 КРУТИТИ ЩЕ · '+state.spins_left) : '👥 ЗАПРОСИТИ ДРУГА · +1 СПІН';
       $('modal').classList.add('on');
-      confetti(300); backBtn(true);
+      const nm = (state.first_name||'').split(' ')[0];
+      $('mNote').textContent = '🎉 '+(nm?nm+', ти':'Ти')+' справжній щасливчик! '+(r.prize.key==='x6'?'Суперприз був лише один на всіх.':'Такий приз випадає дуже рідко.')+' Він уже у твоїх виграшах.';
+      confetti(300); setTimeout(()=>confetti(220), 900); if (r.prize.key==='x6'){ setTimeout(()=>confetti(260), 1800); setTimeout(()=>confetti(260), 2700); }
+      backBtn(true);
       setTimeout(()=>flyFrom($('mEmoji'), r.prize), 1100);
     } else {
       showWin(r.prize);
