@@ -579,7 +579,7 @@ async function copyText(t){
 function draft(){
   const live = livePrizes();
   let t = 'Привіт! Хочу зробити замовлення 🎅\n';
-  if (live.length){ t += (live.length===1?'Мій код з рулетки Миколая 🎁\n':'Мої коди з рулетки Миколая 🎁 (один на замовлення)\n') + live.map(p=>p.code+' — '+shortTitle(p)).join('\n') + '\n'; }
+  if (live.length){ t += (live.length===1?'Мій код з рулетки Миколая 🎁\n':'Мої коди з рулетки Миколая 🎁 (один на замовлення)\n') + live.map(p=>'`'+p.code+'` — '+shortTitle(p)).join('\n') + '\n'; }
   return t.trimEnd();
 }
 function shortTitle(p){ const a = (state.prizes_all||[]).find(x=>x.key===p.key); return a ? a.short : p.title; }
@@ -599,7 +599,7 @@ function sendOrder(p){
   if (Date.now() - (sendOrder.t||0) < 4000) return; sendOrder.t = Date.now(); // від подвійних натискань
   haptic('impact','light');
   api('/api/order', {code: p.code});
-  const t = 'Привіт! Хочу зробити замовлення 🎅\nМій приз із рулетки: '+p.code+' — '+shortTitle(p);
+  const t = 'Привіт! Хочу зробити замовлення 🎅\nМій приз із рулетки: `'+p.code+'` — '+shortTitle(p);
   openLink('https://t.me/'+(state?state.manager:'elfbarstore_manager')+'?text='+encodeURIComponent(t));
 }
 $('shareBtn').onclick = ()=>{
