@@ -21,7 +21,7 @@ h1{font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}h1 sma
 .meta{color:var(--ink2);font-size:12.5px;margin-top:3px}
 .pr{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px;border-radius:12px;background:var(--raise);border:1px solid var(--line);flex-wrap:wrap}
 .pr.pick{border-color:#ffb800;background:rgba(255,184,0,.08)}
-.pr .e{font-size:20px}.pr .s{font-weight:700}.pr code{font:600 13px ui-monospace,Menlo,monospace;color:var(--ink2);cursor:pointer}
+.pr .e{font-size:20px}.pr .s{font-weight:700}.pr .t2{font-size:12px;color:var(--ink2);margin:2px 0 4px;line-height:1.35}.pr code{font:600 13px ui-monospace,Menlo,monospace;color:var(--ink2);cursor:pointer}
 .pr .tag{font-size:11px;font-weight:800;color:#ffb800;text-transform:uppercase;letter-spacing:.04em}
 .pr .used{color:var(--ok);font-weight:700;font-size:13px}
 .pr .act{margin-left:auto;display:flex;gap:6px;align-items:center}
@@ -87,7 +87,7 @@ function card(p,prize,mode){
    <div class="who"><span class="n">${esc(p.first_name||"Без імені")}</span>${p.username?`<a href="https://t.me/${esc(p.username)}" target="_blank">@${esc(p.username)}</a>`:`<span class="meta">без ніка · id ${p.tg_id}</span>`}
    <span class="t">${p.lastOrder?"🛒 "+ago(p.lastOrder):"🎰 "+ago(Math.max(...p.spins.map(s=>+new Date(s.created_at))))}</span></div>
    ${list.map(s=>{const z=prize[s.prize_key]||{};const pk=s.code===p.pick&&!s.used_at;
-     return `<div class="pr ${pk?"pick":""}"><span class="e">${z.emoji||"🎁"}</span><div><div class="s">${esc(z.short||s.prize_key)}</div>
+     return `<div class="pr ${pk?"pick":""}"><span class="e">${z.emoji||"🎁"}</span><div><div class="s">${esc(z.short||s.prize_key)}</div>${z.title&&z.title!==z.short?`<div class="t2">${esc(z.title)}</div>`:""}
       <code data-copy="${s.code}">${s.code}</code>${pk?' <span class="tag">обрав</span>':""}</div>
       <div class="act">${s.used_at?`<span class="used">✔ видано${s.used_note?" · "+esc(s.used_note)+" ₴":""}</span> <button class="btn r" data-undo="${s.code}">↩︎</button>`
        :`<input class="sum" type="number" inputmode="numeric" placeholder="сума ₴" id="sum-${s.code}"><button class="btn g" data-use="${s.code}">✅ Видано</button>`}</div></div>`}).join("")}
