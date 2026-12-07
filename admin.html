@@ -125,6 +125,10 @@ button,input{font:inherit;color:inherit}
 .tile .l{font-size:12.5px;color:var(--ink2);font-weight:500;line-height:1.3}
 .tile .v{font-family:var(--display);font-size:30px;font-weight:700;letter-spacing:-.025em;margin-top:6px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile .s{font-size:11.5px;color:var(--ink3);margin-top:5px;line-height:1.35}
+.tile.good{border-color:rgba(10,172,35,.4);background:radial-gradient(130% 110% at 100% 0%,rgba(10,172,35,.18),transparent 58%),var(--card)}
+.tile.good .v{color:#3ddc5a}
+.tile.bad{border-color:rgba(220,60,61,.45)}
+.tile.bad .v{color:#ff5a5b}
 .tile.acc{border-color:rgba(228,22,43,.35);background:radial-gradient(130% 110% at 100% 0%,rgba(228,22,43,.2),transparent 58%),var(--card)}
 .money{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .money .tile:first-child{grid-column:1/-1}
@@ -299,7 +303,7 @@ tfoot td.stk{background:var(--card-solid)}
   .wrap{padding-left:20px;padding-right:20px}
   .nav{margin:0 -20px 4px;padding:8px 20px}
   .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .money{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .money{grid-template-columns:repeat(4,minmax(0,1fr))}
   .money .tile:first-child{grid-column:auto}
   .money .tile .v,.money .tile:first-child .v{font-size:34px}
   .cd .v{font-size:30px}
@@ -468,7 +472,7 @@ function shell(){
   const chk = h('input', { type: 'checkbox', id: 'admTog', onchange: e => { showAdm = e.target.checked; lsSet(LS_ADM, showAdm ? '1' : '0'); rerender(); } });
   chk.checked = showAdm;
   const blk = (id, title, sub, ...body) => h('section', { class: 'blk', id }, h('header', { class: 'bh' }, h('div', null, h('h2', null, title), sub ? h('p', null, sub) : null)), body);
-  const NAV = [['b-now', 'Зараз'], ['b-main', 'Головне'], ['b-money', 'Гроші'], ['b-funnel', 'Воронка'], ['b-chart', 'Графік'], ['b-prizes', 'Призи'], ['b-src', 'Джерела'], ['b-refs', 'Друзі'], ['b-players', 'Гравці'], ['b-feed', 'Стрічка'], ['b-code', 'Код']];
+  const NAV = [['b-now', 'Зараз'], ['b-money', 'Гроші'], ['b-main', 'Головне'], ['b-funnel', 'Воронка'], ['b-chart', 'Графік'], ['b-prizes', 'Призи'], ['b-src', 'Джерела'], ['b-refs', 'Друзі'], ['b-players', 'Гравці'], ['b-feed', 'Стрічка'], ['b-code', 'Код']];
   add(app, [
     h('header', { class: 'top' },
       h('h1', null, h('span', { class: 'santa', 'aria-hidden': 'true' }, '🎅'), h('span', null, 'Рулетка Миколая')),
@@ -483,8 +487,8 @@ function shell(){
       h('nav', { class: 'nav', id: 'nav', 'aria-label': 'Розділи' }, h('div', { class: 'row' }, NAV.map(([id, l]) => h('a', { href: '#' + id, 'data-id': id }, l)))),
       (() => { const b = blk('b-now', 'Зараз', null, h('div', { class: 'now' }, h('div', { class: 'cds', id: 'cds' })));
         b.firstChild.append(h('span', { id: 'pill', class: 'pill after' }, h('i'), h('span', null, '…'))); return b; })(),
+      blk('b-money', 'Гроші', 'Скільки заробили від початку акції: усі замовлення з обліку', h('div', { class: 'money', id: 'money' })),
       blk('b-main', 'Головне', 'Скільки людей зайшло і що вони зробили', h('div', { class: 'tiles', id: 'tiles' })),
-      blk('b-money', 'Гроші', 'Скільки заробили на акції за даними обліку продажів', h('div', { class: 'money', id: 'money' })),
       h('div', { class: 'row2' },
         blk('b-funnel', 'Воронка', 'Скільки людей дійшло до кожного кроку', h('section', { class: 'card', id: 'funnel' })),
         blk('b-chart', 'Графік', 'Спіни і нові гравці по годинах, київський час. Наведи або торкнись стовпчика.', h('section', { class: 'card', id: 'timeline' }))
@@ -579,28 +583,57 @@ function renderTiles(){
     tile('Натиснули «Замовити»', fInt(V.orderers.size), fInt(V.orderLog.length) + ' ' + plural(V.orderLog.length, 'натискання', 'натискання', 'натискань') + ' всього'),
     tile('Видано призів', fInt(V.used.length), 'з ' + fInt(V.spins.length) + ' виграних · ' + fPct(V.used.length, V.spins.length)),
   ]);
-  // Гроші — з обліку продажів (сайт elfbarstore-sales): роздріб без дропу, скасовані не рахуються
+  renderMoney();
+}
+
+/* ---------- Гроші: облік продажів + видані призи рулетки ---------- */
+function renderMoney(){
   const m = $('money'); m.textContent = '';
   const M = DATA.money;
   if (!M || M.error || !M.days){ add(m, h('div', { class: 'note', style: 'grid-column:1/-1' }, 'Не вдалось завантажити гроші з обліку' + (M && M.error ? ': ' + M.error : ''))); return; }
-  const D = M.days, B = M.baseline, nd = D.length || 1;
+  const D = M.days, B = M.baseline;
   const sum = k => D.reduce((a, d) => a + (d[k] || 0), 0);
-  const prof = sum('profit'), orders = sum('orders'), rev = sum('rev'), gOrders = sum('giftOrders'), gCost = sum('giftCost'), gProfit = sum('giftProfit'), gRev = sum('giftRev');
-  const usual = B.profit * nd, diff = prof - usual, sign = diff >= 0 ? '+' : '−';
+  const prof = sum('profit'), orders = sum('orders'), rev = sum('rev'), gOrders = sum('giftOrders'), gRev = sum('giftRev');
+  // «звичайні дні» за той самий час: сьогоднішній день ще йде, тому рахуємо його частку (продажі ≈ 09:00–22:00)
+  const kyivNow = new Date(nowMs() + 2 * 3600e3), today = kyivNow.toISOString().slice(0, 10);
+  const hr = kyivNow.getUTCHours() + kyivNow.getUTCMinutes() / 60;
+  const share = Math.min(1, Math.max(0, (hr - 9) / 13));
+  const daysEq = D.reduce((a, d) => a + (d.day === today ? share : 1), 0);
+  const usual = Math.round(B.profit * daysEq), usualRev = Math.round(B.rev * daysEq), usualOrd = Math.round(B.orders * daysEq);
+  const diff = prof - usual;
+  // що коштували видані призи (з рулетки: коди «Видано» + сума замовлення)
+  const PZ = Object.fromEntries((DATA.prizes || []).map(p => [p.key, p]));
+  const DISC = { disc10: 0.1, disc15: 0.15 };
+  let pCost = 0, pSum = 0, pWithSum = 0;
+  for (const sp of V.used){
+    const amt = Number(sp.used_note) || 0;
+    if (amt){ pSum += amt; pWithSum++; }
+    pCost += DISC[sp.prize_key] && amt ? Math.round(amt * DISC[sp.prize_key] / (1 - DISC[sp.prize_key])) : ((PZ[sp.prize_key] || {}).cost || 0);
+  }
   const nonGiftOrders = orders - gOrders, nonGiftRev = rev - gRev;
   add(m, [
-    tile('Прибуток за акцію', fMoney(prof), (diff >= 0 ? '▲ ' : '▼ ') + sign + fMoney(Math.abs(diff)) + ' до звичайних днів (≈' + fMoney(B.profit) + '/день)', diff >= 0 ? 'acc' : ''),
-    tile('Замовлень', fInt(orders), 'звичайно ≈' + fInt(B.orders) + ' на день · виручка ' + fMoney(rev)),
-    tile('Подарунки коштували', fMoney(gCost), fInt(gOrders) + ' ' + plural(gOrders, 'замовлення', 'замовлення', 'замовлень') + ' з подарунком принесли ' + fMoney(gProfit) + ' прибутку'),
-    tile('Чек з подарунком', gOrders ? fMoney(gRev / gOrders) : '—', 'без подарунка: ' + (nonGiftOrders ? fMoney(nonGiftRev / nonGiftOrders) : '—')),
+    tile('Чистий прибуток за акцію', fMoney(prof), 'виручка ' + fMoney(rev) + ' · ' + fInt(orders) + ' ' + plural(orders, 'замовлення', 'замовлення', 'замовлень') + ' · ' + (D.length > 1 ? fDay(D[0].day) + ' – ' + fDay(D[D.length - 1].day) : fDay(D[0] ? D[0].day : today)), 'acc'),
+    tile(diff >= 0 ? 'Акція дала зверху' : 'Акція в мінусі', (diff >= 0 ? '+' : '−') + fMoney(Math.abs(diff)),
+      'без акції за цей час було б ≈' + fMoney(usual) + ' прибутку (' + fInt(usualOrd) + ' замовл., виручка ' + fMoney(usualRev) + ')', diff >= 0 ? 'good' : 'bad'),
+    tile('Призи коштували', fMoney(pCost), fInt(V.used.length) + ' ' + plural(V.used.length, 'приз видано', 'призи видано', 'призів видано') + ' · подарунки по закупці, знижки по сумі'),
+    tile('Замовлення з призом', fMoney(pSum), fInt(pWithSum) + ' ' + plural(pWithSum, 'замовлення', 'замовлення', 'замовлень') + (pWithSum ? ' · середній чек ' + fMoney(pSum / pWithSum) : '') + (nonGiftOrders ? ' · без призу ' + fMoney(nonGiftRev / nonGiftOrders) : '')),
   ]);
   const tbl = h('div', { style: 'grid-column:1/-1;overflow-x:auto' });
-  const rows = D.map(d => h('tr', null, h('td', null, fDay(d.day)), h('td', null, fInt(d.orders)), h('td', null, fMoney(d.rev)), h('td', null, h('b', null, fMoney(d.profit))), h('td', null, fInt(d.giftOrders)), h('td', null, fMoney(d.giftCost)), h('td', null, fMoney(d.giftProfit))));
+  const sg = v => (v >= 0 ? '+' : '−') + fMoney(Math.abs(v));
+  const rows = D.map(d => {
+    const df = d.profit - Math.round(B.profit * (d.day === today ? share : 1));
+    return h('tr', null, h('td', null, fDay(d.day) + (d.day === today ? ' (ще йде)' : '')), h('td', null, fInt(d.orders)), h('td', null, fMoney(d.rev)), h('td', null, h('b', null, fMoney(d.profit))),
+      h('td', { style: 'color:' + (df >= 0 ? 'var(--good)' : 'var(--crit)') }, sg(df)));
+  });
+  rows.push(h('tr', null, h('td', null, h('b', null, 'Разом')), h('td', null, h('b', null, fInt(orders))), h('td', null, h('b', null, fMoney(rev))), h('td', null, h('b', null, fMoney(prof))),
+    h('td', { style: 'color:' + (diff >= 0 ? 'var(--good)' : 'var(--crit)') }, h('b', null, sg(diff)))));
   add(tbl, h('table', { class: 'mtab', style: 'width:100%;border-collapse:collapse;font-size:13px' },
-    h('tr', null, ...['День', 'Замовл.', 'Виручка', 'Прибуток', 'З подар.', 'Подарунки', 'Прибуток з подар.'].map(x => h('th', { style: 'text-align:left;padding:6px 8px;opacity:.6;font-weight:600' }, x))),
+    h('tr', null, ...['День', 'Замовл.', 'Виручка', 'Прибуток', 'До звичайного дня'].map(x => h('th', { style: 'text-align:left;padding:6px 8px;opacity:.6;font-weight:600' }, x))),
     ...rows));
   add(m, tbl);
-  add(m, h('div', { class: 'note', style: 'grid-column:1/-1;margin-top:2px;padding:0 2px' }, 'Дані з сайту обліку: роздріб (НП і ДРО), без дропу й скасованих. Прибуток = ціна продажу мінус закупка. Подарунок = позиція за 0 ₴ або примітка «Миколай». Призи-знижки видно лише коли в примітці написали «Миколай». Замовлення, які ще не провели в обліку, тут не враховані. «Звичайний день» — середнє за 30 днів до акції.'));
+  if (!D.some(d => d.day === today)) add(m, h('div', { class: 'note', style: 'grid-column:1/-1;color:var(--warn)' }, '⚠️ За сьогодні (' + fDay(today) + ') в обліку ще немає жодного продажу — щойно їх внесуть, цифри оновляться самі.'));
+  add(m, h('div', { class: 'note', style: 'grid-column:1/-1;margin-top:2px;padding:0 2px' },
+    'Виручка й прибуток — усі роздрібні продажі з програми обліку (НП і ДРО), без дропу й скасованих. Прибуток = ціна продажу мінус закупка, уже після подарунків і знижок. «Звичайний день» — середнє за 30 днів до акції: ≈' + fMoney(B.profit) + ' прибутку, ' + fInt(B.orders) + ' замовл. Сьогодні рахується лише частина дня. Замовлення, які ще не внесли в облік, тут не видно. «Призи коштували» і «Замовлення з призом» — з кодів, позначених «Видано».'));
 }
 
 /* ---------- funnel ---------- */
