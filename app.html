@@ -72,6 +72,8 @@ body{touch-action:pan-y}
 .pc{position:relative;flex:0 0 112px;scroll-snap-align:start;background:#f4f5f8;border-radius:14px;padding:9px 8px 8px;text-align:center;display:flex;flex-direction:column;align-items:center}
 .pc .e{font-size:28px;line-height:1.1}
 .pc .n{font-size:11.5px;font-weight:900;line-height:1.2;margin:4px 0 7px;min-height:28px;display:flex;align-items:center;justify-content:center}
+.pc .d{font-size:9.5px;font-weight:700;color:#666;line-height:1.25;margin:-4px 0 7px}
+.pick .pd{font-size:13px;font-weight:800;color:#111;background:#f4f5f8;border-radius:10px;padding:8px 10px;margin:0 0 10px;line-height:1.35}
 .pc .x{position:absolute;top:6px;right:6px;background:var(--red);color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:1px 6px}
 .pc .c{width:100%;font:900 11px Montserrat,sans-serif;border:0;color:#fff;background:linear-gradient(180deg,var(--red2),var(--red));border-radius:9px;padding:7px 4px;cursor:pointer;margin-top:auto}
 .pc.used{opacity:.45}.pc.used .c{background:#9ca3af}
@@ -407,7 +409,7 @@ function render(){
   groups.forEach(g=>{ const p=g.items[0], d=document.createElement('div');
     d.className='pc'+(g.used?' used':'')+((g.key==='x6'||g.key==='xpro')?' super':''); d.dataset.key=g.key;
     const rr = rar(g.key); if (rr>0) d.style.boxShadow = 'inset 0 0 0 2px '+RCOL[rr];
-    d.innerHTML=(g.items.length>1?'<span class="x">'+g.items.length+'×</span>':'')+'<div class="e">'+esc(p.emoji)+'</div><div class="st" style="color:'+RCOL[rar(g.key)]+'">'+'★'.repeat(rar(g.key)+1)+'</div><div class="n">'+esc(shortTitle(p))+'</div><button class="c">'+(g.used?'✔ видано':'🛒 Замовити')+'</button>';
+    d.innerHTML=(g.items.length>1?'<span class="x">'+g.items.length+'×</span>':'')+'<div class="e">'+esc(p.emoji)+'</div><div class="st" style="color:'+RCOL[rar(g.key)]+'">'+'★'.repeat(rar(g.key)+1)+'</div><div class="n">'+esc(shortTitle(p))+'</div>'+(prizeDetail(p)?'<div class="d">'+esc(prizeDetail(p))+'</div>':'')+'<button class="c">'+(g.used?'✔ видано':'🛒 Замовити')+'</button>';
     if (!g.used) d.querySelector('.c').onclick=(e)=>{ e.stopPropagation(); orderWith(p); };
     list.appendChild(d); });
   list.scrollLeft = keepX;
@@ -559,7 +561,7 @@ let pendingFly = null, winT = 0, lastPrize = null;
 // стрічка виграшу знизу: показує приз і код, сама ховається, приз летить у лоток
 function showWin(prize){
   lastPrize = prize;
-  $('wEmoji').textContent = prize.emoji; $('wTitle').textContent = prize.title.split(' (')[0];
+  $('wEmoji').textContent = prize.emoji; $('wTitle').textContent = prize.title.indexOf(': ')>=0 ? prize.title.split(': ')[0] : prize.title.split(' (')[0]; if (prizeDetail(prize)) $('wTitle').textContent += ' · ' + prizeDetail(prize);
   const r = rar(prize.key); $('wRar').textContent = '★'.repeat(r+1)+' '+RNAME[r]; $('wRar').style.background = RCOL[r]; $('wRar').style.color = r===3?'#111':'#fff';
   const last = state && state.spins_left <= 0;
   $('wInvite').style.display = last && state.friends < MF() ? 'block' : 'none';
@@ -618,6 +620,9 @@ function draft(){
   if (live.length){ t += (live.length===1?'Мій код з рулетки Миколая 🎁\n':'Мої коди з рулетки Миколая 🎁 (один на замовлення)\n') + live.map(p=>'`'+p.code+'` — '+shortTitle(p)).join('\n') + '\n'; }
   return t.trimEnd();
 }
+// які саме смаки/позиції: частина назви після «: » (назви призів беруться з бота, TITLES)
+const PRIZE_DETAIL = {ch30:'Special Berry (Загадковий Смак, Полуничне Желе, Пунш) або Squid Game (Алое Мʼята)', half30:'Chaser Special Berry, Squid Game, FL350 Lux або Lady'};
+function prizeDetail(p){ return PRIZE_DETAIL[p.key] || ''; }
 function shortTitle(p){ const a = (state.prizes_all||[]).find(x=>x.key===p.key); return a ? a.short : p.title; }
 function order(){ const live = livePrizes(); if (live.length===1) return orderWith(live[0]); $('tray').scrollIntoView({behavior:'smooth', block:'center'}); }
 function orderWith(p){
@@ -625,7 +630,7 @@ function orderWith(p){
   const others = livePrizes().filter(x=>x.code!==p.code).length;
   $('pkE').textContent = p.emoji || '🎁';
   $('pkT').textContent = shortTitle(p);
-  $('pkP').innerHTML = 'До цього замовлення піде <b>лише цей один приз</b>.' + (others ? ' Решта твоїх призів ('+others+') не згорають: використаєш їх у наступних замовленнях до '+(state.code_end_human||'10 грудня')+'.' : '');
+  $('pkP').innerHTML = (prizeDetail(p)?'<div class="pd">🎁 '+esc(prizeDetail(p))+'</div>':'') + 'До цього замовлення піде <b>лише цей один приз</b>.' + (others ? ' Решта твоїх призів ('+others+') не згорають: використаєш їх у наступних замовленнях до '+(state.code_end_human||'10 грудня')+'.' : '');
   $('pkOk').onclick = ()=>{ $('pick').classList.remove('on'); sendOrder(p); };
   $('pick').classList.add('on'); haptic('impact','light');
 }
