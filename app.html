@@ -92,6 +92,10 @@ body.ld .super{max-width:none;padding:0;overflow:hidden;border-radius:20px;borde
 .xt .s{font-size:13px;font-weight:800;color:#fff}
 .xt .s i{font-style:normal;color:#ffd34d}
 .xt.won .n{font-size:21px}
+body.ld .super.won{border-color:#e4162b;box-shadow:0 0 36px rgba(228,22,43,.45)}
+.super.won .xh img{filter:grayscale(1) brightness(.5)}
+.stamp{position:absolute;left:50%;top:44%;z-index:2;transform:translate(-50%,-50%) rotate(-12deg);background:#e4162b;color:#fff;font-weight:900;font-size:40px;letter-spacing:.06em;padding:6px 22px 4px;border:4px solid #fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.6);white-space:nowrap}
+.xt.won .k{color:#ff6b78}.xt.won .n{color:#fff}
 body.ld #timerChip{text-align:center;font-size:12px;padding:10px 12px 12px}
 body.ld #timer{gap:8px;margin-top:8px}
 body.ld .tu{flex:1;border-radius:12px;padding:8px 0 6px}
@@ -286,7 +290,7 @@ function drawWheel(){
     cx.fillStyle = s.bg; cx.fill();
     cx.strokeStyle = '#fff'; cx.lineWidth = 4; cx.stroke();
     const rr = rar(s.key);
-    if (rr>0){ cx.beginPath(); cx.arc(c,c,R-7,a0+0.03,a1-0.03); cx.strokeStyle = RCOL[rr]; cx.lineWidth = rr===3?14:10; cx.stroke(); }
+    if (rr>0 && s.label!=='ВИГРАНО'){ cx.beginPath(); cx.arc(c,c,R-7,a0+0.03,a1-0.03); cx.strokeStyle = RCOL[rr]; cx.lineWidth = rr===3?14:10; cx.stroke(); }
     cx.save(); cx.translate(c,c); cx.rotate(a0 + SEG/2);
     cx.textAlign = 'right'; cx.fillStyle = s.fg || '#fff';
     let fs = 24; cx.font = '900 '+fs+'px Montserrat, sans-serif';
@@ -383,11 +387,14 @@ function render(){
   document.body.classList.toggle('ld', ld);
   if (ld){
     const w = !!state.super.won;
-    const html = '<div class="xh"><img src="xpro-pods.jpg" alt="Vaporesso Xros Pro"></div><div class="xt'+(w?' won':'')+'">'
-      + (w ? '<div class="k">🎉 ЩАСЛИВЧИК УЖЕ Є</div><div class="n">XROS PRO ВЖЕ ВИГРАЛИ</div><div class="s">але подарунок є <i>в кожному спіні</i> до 23:59</div>'
+    const html = '<div class="xh"><img src="xpro-pods.jpg" alt="Vaporesso Xros Pro">'+(w?'<div class="stamp">ВИГРАНО</div>':'')+'</div><div class="xt'+(w?' won':'')+'">'
+      + (w ? '<div class="k">🎉 ЩАСЛИВЧИК УЖЕ Є</div><div class="n">XROS PRO ВЖЕ ЗАБРАЛИ</div><div class="s">а подарунок усе одно є <i>в кожному спіні</i> до 23:59</div>'
            : '<div class="k">🚀 ТІЛЬКИ СЬОГОДНІ РОЗІГРУЄМО</div><div class="n">VAPORESSO XROS PRO</div><div class="s">один на всіх · <i>може випасти саме тобі</i></div>')
       + '</div>';
     if ($('superBox').dataset.h !== html){ $('superBox').innerHTML = html; $('superBox').dataset.h = html; }
+    $('superBox').classList.toggle('won', w);
+    const xs = SECT.find(x=>x.key==='xpro');
+    if (xs && w && xs.label!=='ВИГРАНО'){ Object.assign(xs,{label:'ВИГРАНО', emoji:'✅', bg:'#3a3a3a', fg:'#bbb'}); drawWheel(); }
   } else if (state.super && state.super.t){ $('superBox').innerHTML = state.super.t + (state.super.s ? '<span>'+state.super.s+'</span>' : ''); $('superBox').dataset.h=''; }
   if (MF()===0) $('subLine').innerHTML = '<b>🎁 Подарунок у кожне замовлення</b><br>останній день · кожному, хто крутив, +1 спін';
   $('tray').classList.toggle('on', state.prizes.length>0);
