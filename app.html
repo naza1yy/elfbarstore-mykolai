@@ -83,6 +83,8 @@ body{touch-action:pan-y}
 .super{margin:10px auto 0;max-width:360px;background:#111;border:2px solid #ffd34d;border-radius:14px;padding:8px 12px;text-align:center;font-size:12.5px;font-weight:800;color:#fff;box-shadow:0 0 24px rgba(255,211,77,.25)}
 .super b{color:#ffd34d;font-weight:900}
 /* 08.12 після 11:00: простий вигляд — велика картка Xros Pro, менше тексту */
+body.over .wheelbox,body.over #spinBtn,body.over #shareBtn,body.over #timerChip,body.over #superBox{display:none!important}
+body.over #subLine{font-size:17px;line-height:1.45}
 body.ld #subLine,body.ld .meta .chip+.chip,body.ld .card,body.ld #chBtn{display:none!important}
 body.ld .super{max-width:none;padding:0;overflow:hidden;border-radius:20px;border-width:2px;margin:12px 0 4px;box-shadow:0 0 36px rgba(255,211,77,.35)}
 .xh{position:relative}
@@ -378,11 +380,19 @@ function render(){
   $('spins').innerHTML = live
     ? ('Спінів: <b>'+left+'</b> із '+state.spins_total+(MF()>0 ? ' · друзів запрошено: <b>'+state.friends+'</b>/'+MF() : ''))
     : 'Рулетка крутиться 6–8 грудня';
+  const over = state.status==='after';
+  document.body.classList.toggle('over', over);
+  if (over){
+    $('subLine').innerHTML = state.codes_valid
+      ? '<b>🏁 Рулетку Миколая завершено</b><br>крутити вже не можна, а виграні призи діють до '+esc(state.code_end_human||'10 грудня')+' включно 🎁'
+      : '<b>🏁 Рулетку Миколая завершено</b><br>дякуємо всім, хто крутив ❤️';
+    $('spins').textContent = state.codes_valid ? 'Твої призи — нижче. Тисни «Замовити» на картці' : '';
+  }
   const sb = $('stateBox'); let msg = '';
   if (state.blocked) msg = '⛔ Участь обмежено. Якщо це помилка, напиши менеджеру';
   else if (state.status==='paused') msg = '⏸ Рулетка ненадовго на паузі. Твої виграші й коди на місці, спробуй трохи згодом';
   else if (state.status==='before') msg = '⏳ Рулетка відкриється 6 грудня. Заходь!';
-  else if (state.status==='after') msg = state.codes_valid ? '🏁 Рулетку закрито, але твої коди ще діють. Тисни «Замовити з призом» 👇' : '🏁 Миколай уже пішов, акцію завершено. Дякуємо всім, хто крутив!';
+  else if (state.status==='after') msg = state.codes_valid ? (livePrizes().length ? '' : 'Невикористаних призів у тебе немає. Дякуємо, що крутив! ❤️') : '🏁 Миколай уже пішов, акцію завершено. Дякуємо всім, хто крутив!';
   else if (left===0 && state.friends<MF()) msg = '🎁 Спіни закінчились, але кожен друг дає ще один (до '+MF()+' друзів)';
   sb.textContent = msg; sb.classList.toggle('on', !!msg);
   const ld = !!(state.super && !state.super.lock && state.status==='live');
@@ -398,7 +408,7 @@ function render(){
     const xs = SECT.find(x=>x.key==='xpro');
     if (xs && w && xs.label!=='ВИГРАНО'){ Object.assign(xs,{label:'ВИГРАНО', emoji:'✅', bg:'#3a3a3a', fg:'#bbb'}); drawWheel(); }
   } else if (state.super && state.super.t){ $('superBox').innerHTML = state.super.t + (state.super.s ? '<span>'+state.super.s+'</span>' : ''); $('superBox').dataset.h=''; }
-  if (MF()===0) $('subLine').innerHTML = '<b>🎁 Подарунок у кожне замовлення</b><br>останній день · кожному, хто крутив, +1 спін';
+  if (MF()===0 && !over) $('subLine').innerHTML = '<b>🎁 Подарунок у кожне замовлення</b><br>останній день · кожному, хто крутив, +1 спін';
   $('tray').classList.toggle('on', state.prizes.length>0);
   $('trayN').textContent = livePrizes().length;
   const list = $('prizes'); const keepX = list.scrollLeft; list.innerHTML = '';
