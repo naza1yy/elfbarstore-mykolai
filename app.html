@@ -79,7 +79,20 @@ body{touch-action:pan-y}
 .pc.new{animation:newcard 1.1s ease}
 @keyframes newcard{0%{transform:scale(.6);background:#ffe3e6}50%{transform:scale(1.07)}100%{transform:none}}
 .super{margin:10px auto 0;max-width:360px;background:#111;border:2px solid #ffd34d;border-radius:14px;padding:8px 12px;text-align:center;font-size:12.5px;font-weight:800;color:#fff;box-shadow:0 0 24px rgba(255,211,77,.25)}
-.super b{color:#ffd34d;font-weight:900}.super span{display:block;font-size:11px;color:#bbb;font-weight:700;margin-top:2px}
+.super b{color:#ffd34d;font-weight:900}
+/* 08.12 після 11:00: простий вигляд — велика картка Xros Pro, менше тексту */
+body.ld #subLine,body.ld .meta .chip+.chip,body.ld .card,body.ld #chBtn{display:none!important}
+body.ld .super{max-width:none;padding:0;overflow:hidden;border-radius:20px;border-width:2px;margin:12px 0 4px;box-shadow:0 0 36px rgba(255,211,77,.35)}
+.xh{position:relative}
+.xh img{display:block;width:100%;height:215px;object-fit:cover;object-position:center top}
+.xh:after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(transparent,#111)}
+.xt{padding:2px 14px 14px;text-align:center}
+.xt .k{font-size:13px;font-weight:900;letter-spacing:.04em;color:#fff}
+.xt .n{font-size:26px;line-height:1.05;font-weight:900;color:#ffd34d;margin:4px 0 6px}
+.xt .s{font-size:13px;font-weight:800;color:#fff}
+.xt .s i{font-style:normal;color:#ffd34d}
+.xt.won .n{font-size:21px}
+.super span{display:block;font-size:11px;color:#bbb;font-weight:700;margin-top:2px}
 .resetbox{display:none;margin-top:14px;border:1px dashed #555;border-radius:14px;padding:10px;text-align:center;color:#aaa;font:800 12px Montserrat,sans-serif}
 .resetbox .rb{display:flex;gap:8px;margin-top:8px}.resetbox .rb button{flex:1;background:#222;color:#fff;border:1px solid #444;border-radius:10px;padding:10px 0;font:900 15px Montserrat,sans-serif;cursor:pointer}.resetbox .rb button:active{background:var(--red)}
 @keyframes pulse{30%{transform:scale(1.06);box-shadow:0 0 0 8px rgba(228,22,43,.35)}}
@@ -361,7 +374,16 @@ function render(){
   else if (state.status==='after') msg = state.codes_valid ? '🏁 Рулетку закрито, але твої коди ще діють. Тисни «Замовити з призом» 👇' : '🏁 Миколай уже пішов, акцію завершено. Дякуємо всім, хто крутив!';
   else if (left===0 && state.friends<MF()) msg = '🎁 Спіни закінчились, але кожен друг дає ще один (до '+MF()+' друзів)';
   sb.textContent = msg; sb.classList.toggle('on', !!msg);
-  if (state.super && state.super.t){ $('superBox').innerHTML = state.super.t + (state.super.s ? '<span>'+state.super.s+'</span>' : ''); }
+  const ld = !!(state.super && !state.super.lock && state.status==='live');
+  document.body.classList.toggle('ld', ld);
+  if (ld){
+    const w = !!state.super.won;
+    const html = '<div class="xh"><img src="xpro-pods.jpg" alt="Vaporesso Xros Pro"></div><div class="xt'+(w?' won':'')+'">'
+      + (w ? '<div class="k">🎉 ЩАСЛИВЧИК УЖЕ Є</div><div class="n">XROS PRO ВЖЕ ВИГРАЛИ</div><div class="s">але подарунок є <i>в кожному спіні</i> до 23:59</div>'
+           : '<div class="k">🚀 ТІЛЬКИ СЬОГОДНІ РОЗІГРУЄМО</div><div class="n">VAPORESSO XROS PRO</div><div class="s">один на всіх · <i>може випасти саме тобі</i></div>')
+      + '</div>';
+    if ($('superBox').dataset.h !== html){ $('superBox').innerHTML = html; $('superBox').dataset.h = html; }
+  } else if (state.super && state.super.t){ $('superBox').innerHTML = state.super.t + (state.super.s ? '<span>'+state.super.s+'</span>' : ''); $('superBox').dataset.h=''; }
   if (MF()===0) $('subLine').innerHTML = '<b>🎁 Подарунок у кожне замовлення</b><br>останній день · кожному, хто крутив, +1 спін';
   $('tray').classList.toggle('on', state.prizes.length>0);
   $('trayN').textContent = livePrizes().length;
