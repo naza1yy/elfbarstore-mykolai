@@ -472,7 +472,7 @@ function shell(){
   const chk = h('input', { type: 'checkbox', id: 'admTog', onchange: e => { showAdm = e.target.checked; lsSet(LS_ADM, showAdm ? '1' : '0'); rerender(); } });
   chk.checked = showAdm;
   const blk = (id, title, sub, ...body) => h('section', { class: 'blk', id }, h('header', { class: 'bh' }, h('div', null, h('h2', null, title), sub ? h('p', null, sub) : null)), body);
-  const NAV = [['b-now', 'Зараз'], ['b-money', 'Гроші'], ['b-gifts', 'Подарунки'], ['b-main', 'Головне'], ['b-funnel', 'Воронка'], ['b-chart', 'Графік'], ['b-prizes', 'Призи'], ['b-src', 'Джерела'], ['b-refs', 'Друзі'], ['b-players', 'Гравці'], ['b-feed', 'Стрічка'], ['b-code', 'Код']];
+  const NAV = [['b-now', 'Зараз'], ['b-money', 'Гроші'], ['b-gifts', 'Подарунки'], ['b-sold', 'Що продали'], ['b-main', 'Головне'], ['b-funnel', 'Воронка'], ['b-chart', 'Графік'], ['b-prizes', 'Призи'], ['b-src', 'Джерела'], ['b-refs', 'Друзі'], ['b-players', 'Гравці'], ['b-feed', 'Стрічка'], ['b-code', 'Код']];
   add(app, [
     h('header', { class: 'top' },
       h('h1', null, h('span', { class: 'santa', 'aria-hidden': 'true' }, '🎅'), h('span', null, 'Рулетка Миколая')),
@@ -489,6 +489,7 @@ function shell(){
         b.firstChild.append(h('span', { id: 'pill', class: 'pill after' }, h('i'), h('span', null, '…'))); return b; })(),
       blk('b-money', 'Гроші', 'Скільки заробили від початку акції: усі замовлення з обліку', h('div', { class: 'money', id: 'money' })),
       blk('b-gifts', 'Віддали в подарунок', 'Що реально пішло клієнтам безкоштовно: позиції за 0 ₴ у продажах з обліку (НП і ДРО), без скасованих', h('div', { class: 'money', id: 'gifts' })),
+      blk('b-sold', 'Що продали за акцію', 'Усе, що пішло з 6 до 10 грудня, по моделях (без смаків): НП і ДРО, без дропу й скасованих. До кінця 10 грудня цифри ростуть самі', h('div', { class: 'money', id: 'sold' })),
       blk('b-main', 'Головне', 'Скільки людей зайшло і що вони зробили', h('div', { class: 'tiles', id: 'tiles' })),
       h('div', { class: 'row2' },
         blk('b-funnel', 'Воронка', 'Скільки людей дійшло до кожного кроку', h('section', { class: 'card', id: 'funnel' })),
@@ -668,6 +669,24 @@ async function renderGifts(){
     h('tr', null, th('День'), th('Подарунків'), th('Замовлень'), th('Закупка')),
     ...(G.byday || []).map(d => h('tr', null, h('td', null, fDay(d.d)), h('td', null, h('b', null, fInt(d.qty))), h('td', null, fInt(d.orders)), h('td', null, fMoney(d.cost))))));
   add(m, t2);
+  renderSold(G);
+}
+function renderSold(G){
+  const m = $('sold'); if (!m) return; m.textContent = '';
+  const T = G.sold_total || {}, L = G.sold || [];
+  add(m, [
+    tile('Продали штук', fInt(T.qty || 0), (T.from ? fDay(T.from) + (T.to && T.to !== T.from ? ' – ' + fDay(T.to) : '') : '') + ' · ще ' + fInt(T.gift || 0) + ' шт віддали подарунком', 'acc'),
+    tile('Замовлень', fInt(T.orders || 0), 'НП і Дрогобич разом'),
+    tile('Виручка', fMoney(T.rev || 0), 'усі продажі за акцію'),
+    tile('Прибуток', fMoney(T.profit || 0), 'вже після подарунків і знижок'),
+  ]);
+  const th = x => h('th', { style: 'text-align:left;padding:6px 8px;opacity:.6;font-weight:600' }, x);
+  const t = h('div', { style: 'grid-column:1/-1;overflow-x:auto' });
+  add(t, h('table', { class: 'mtab', style: 'width:100%;border-collapse:collapse;font-size:13px' },
+    h('tr', null, th('Модель'), th('Продали'), th('Подарунком'), th('Виручка'), th('Прибуток')),
+    ...L.map(x => h('tr', null, h('td', null, x.model), h('td', null, h('b', null, fInt(x.qty))), h('td', null, x.gift ? fInt(x.gift) : '—'), h('td', null, fMoney(x.rev)),
+      h('td', { style: 'color:' + (x.profit >= 0 ? 'var(--good)' : 'var(--crit)') }, (x.profit < 0 ? '−' : '') + fMoney(Math.abs(x.profit)))))));
+  add(m, t);
 }
 
 /* ---------- funnel ---------- */
