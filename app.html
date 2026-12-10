@@ -185,8 +185,38 @@ body.ld .tu em{font-size:11px;margin-top:3px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#111;color:#fff;border:2px solid var(--red);border-radius:14px;padding:10px 16px;font-weight:800;font-size:14px;opacity:0;transition:.25s;z-index:90;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}canvas#wheel{transition-duration:2.2s}}
+
+/* екран «акцію завершено» (після останнього дня кодів) */
+#closed{display:none;position:relative;z-index:2;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;padding:28px 20px max(28px,env(safe-area-inset-bottom))}
+body.closed #closed{display:flex}
+body.closed .wrap,body.closed #age{display:none!important}
+.cl{width:100%;max-width:400px;text-align:center}
+.cl .brand{display:inline-block;margin-bottom:26px}
+.cl .ring{width:112px;height:112px;margin:0 auto 22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:54px;background:radial-gradient(circle at 50% 40%,#2a0b10,#0d0d0f 70%);border:2px solid rgba(228,22,43,.7);box-shadow:0 0 0 8px rgba(228,22,43,.08),0 0 48px rgba(228,22,43,.35)}
+.cl h2{font-weight:900;font-size:32px;line-height:1.05;letter-spacing:-.3px}
+.cl h2 b{color:var(--red2)}
+.cl .t1{margin-top:14px;color:#fff;font-weight:800;font-size:16px;line-height:1.4}
+.cl .t2{margin-top:10px;color:var(--grey);font-weight:600;font-size:14px;line-height:1.5}
+.cl .card{margin-top:22px;background:#fff;color:#111;border-radius:20px;padding:16px 16px 14px;text-align:left;display:flex;gap:12px;align-items:center}
+.cl .card i{font-style:normal;font-size:26px;flex:none}
+.cl .card div{font-weight:800;font-size:14px;line-height:1.35}
+.cl .card span{display:block;color:#6b6b72;font-weight:600;font-size:12px;margin-top:2px}
+.cl .btn{margin-top:18px}
+.cl .btn.ghost{margin-top:10px}
+.cl .adm{display:inline-block;margin-top:16px;color:var(--grey);font-size:12px;font-weight:700;text-decoration:underline}
 </style></head>
 <body>
+<div id="closed"><div class="cl">
+  <div class="brand">ELFBARSTORE <b>× АКЦІЇ</b></div>
+  <div class="ring">🎅</div>
+  <h2>Акцію<br><b>завершено</b></h2>
+  <div class="t1">Рулетка Миколая закінчилась. Дякуємо всім, хто крутив ❤️</div>
+  <div class="t2">Нові акції й розіграші вже готуємо, і вони з'являться саме тут</div>
+  <div class="card"><i>🔔</i><div>Не пропусти наступну акцію<span>Ми напишемо в цьому боті й у каналі, щойно стартуємо</span></div></div>
+  <button class="btn" id="clChannel">📢 Перейти в канал</button>
+  <button class="btn ghost" id="clManager">💬 Написати менеджеру</button>
+  <a class="adm" id="clAdmin" href="#" style="display:none">Адмінка замовлень</a>
+</div></div>
 <canvas id="snow"></canvas>
 <div class="wrap">
   <div class="top"><div class="brand">ELFBARSTORE <b>× МИКОЛАЙ</b></div><div class="tools"><button class="ico" id="soundBtn" aria-label="Звук">🔊</button><div class="date">6–8 ГРУДНЯ</div></div></div>
@@ -368,7 +398,20 @@ async function api(path, body){
 }
 const MF = ()=> (state && state.max_friends!=null) ? state.max_friends : 3;
 function livePrizes(){ return (state?state.prizes:[]).filter(p=>!p.used); }
+
+function isClosed(){ return /[?&]closed=1/.test(location.search) || !!(state && state.status==='after' && !state.codes_valid); }
+function renderClosed(){
+  const on = isClosed(); document.body.classList.toggle('closed', on);
+  if (!on) return true;
+  const ch = (state && state.channel) || 'https://t.me/elfbarstoree';
+  const mg = 'https://t.me/' + ((state && state.manager) || 'elfbarstore_manager');
+  $('clChannel').onclick = ()=> openLink(ch);
+  $('clManager').onclick = ()=> openLink(mg);
+  if (state && state.orders_url){ const a=$('clAdmin'); a.style.display='inline-block'; a.onclick=(e)=>{ e.preventDefault(); window.location.href=state.orders_url; }; }
+  return false;
+}
 function render(){
+  if (state && !renderClosed()) return;
   if (!state) return;
   const left = state.spins_left, live = state.status==='live';
   const canSpin = left>0 && live && state.age_ok && !state.blocked;
@@ -463,8 +506,9 @@ async function load(){
   if (prev && JSON.stringify(prev) === JSON.stringify(r.state)) return; // нічого не змінилось — не перемальовуємо
   state = r.state; render();
   if (prev && state.spins_total > prev.spins_total){ const n = state.spins_total - prev.spins_total; toast('🎉 Друг крутнув за твоїм посиланням: +'+n+' '+(n===1?'спін':'спіни')+'!'); haptic('notify'); confetti(80); tone(988,.1,'triangle',.1); tone(1319,.18,'triangle',.1,.1); const b=$('spinBtn'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); }
-  if (!state.age_ok) $('age').classList.add('on');
+  if (!state.age_ok && !isClosed()) $('age').classList.add('on');
 }
+renderClosed();
 load();
 // повернувся в застосунок — оновлюємо стан (раптом друг уже крутнув)
 document.addEventListener('visibilitychange', ()=>{ if (!document.hidden && state && !spinning) load(); });
